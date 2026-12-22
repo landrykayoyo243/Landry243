@@ -23,9 +23,7 @@ import {
   Alert,
   Badge,
   Button,
-  Card,
   EmptyState,
-  Input,
   Spinner,
 } from "@/components/ui";
 import { ContentStatusBadge } from "./ContentStatusBadge";
@@ -70,7 +68,7 @@ function formatRelativeDate(iso: string): string {
   const diffMs = now.getTime() - date.getTime();
   const diffMin = Math.floor(diffMs / 60000);
   if (diffMin < 1) return "À l'instant";
-  if (diffMin < 60) return `${diffMin} min`;
+  if (diffMin < 60) return `${diffMin}m`;
   const diffH = Math.floor(diffMin / 60);
   if (diffH < 24 && date.getDate() === now.getDate()) {
     return new Intl.DateTimeFormat("fr-FR", {
@@ -80,9 +78,6 @@ function formatRelativeDate(iso: string): string {
   }
   const diffD = Math.floor(diffH / 24);
   if (diffD === 1) return "Hier";
-  if (diffD < 7) {
-    return new Intl.DateTimeFormat("fr-FR", { weekday: "short" }).format(date);
-  }
   return new Intl.DateTimeFormat("fr-FR", {
     day: "numeric",
     month: "short",
@@ -110,13 +105,13 @@ export function MessagesInboxView({
   const [replies, setReplies] = useState<ContactReplyRow[]>([]);
   const [loadingReplies, setLoadingReplies] = useState(false);
   const [subject, setSubject] = useState("");
-  const [showSubjectInput, setShowSubjectInput] = useState(false);
+  const [editingSubject, setEditingSubject] = useState(false);
   const [replyBody, setReplyBody] = useState("");
   const [sending, setSending] = useState(false);
   const [retryingReplyId, setRetryingReplyId] = useState<number | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
-  const [mobileShowThread, setMobileShowThread] = useState(false);
+  const [showThreadOnCompact, setShowThreadOnCompact] = useState(false);
 
   const threadEndRef = useRef<HTMLDivElement | null>(null);
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
@@ -153,37 +148,45 @@ export function MessagesInboxView({
     [messages, selectedId]
   );
 
-  // Auto-select first visible message on desktop when nothing is selected
+  // When a message is selected externally (e.g. from Dashboard overview), open its thread on compact screens
+  useEffect(() => {
+    if (selectedId !== null && messages.some((m) => m.id === selectedId)) {
+      setShowThreadOnCompact(true);
+    }
+  }, [selectedId, messages]);
+
+  // Auto-select first visible message on wide screens (xl+) when none is selected
   useEffect(() => {
     if (selectedId !== null && messages.some((m) => m.id === selectedId)) {
       return;
     }
-    if (filteredMessages.length > 0) {
-      if (typeof window !== "undefined" && window.innerWidth >= 1024) {
-        onSelectMessage(filteredMessages[0].id);
-      } else {
-        onSelectMessage(null);
-      }
+    if (
+      typeof window !== "undefined" &&
+      window.innerWidth >= 1280 &&
+      filteredMessages.length > 0
+    ) {
+      onSelectMessage(filteredMessages[0].id);
     } else if (selectedId !== null) {
       onSelectMessage(null);
+      setShowThreadOnCompact(false);
     }
   }, [filteredMessages, messages, selectedId, onSelectMessage]);
 
-  // Load replies when active message changes
+  // Fetch replies for the active message
   useEffect(() => {
     if (!activeMessage) {
       setReplies([]);
       setSubject("");
       setReplyBody("");
       setSendError(null);
-      setShowSubjectInput(false);
+      setEditingSubject(false);
       return;
     }
 
     setSubject(defaultReplySubject(activeMessage.subject));
     setReplyBody("");
     setSendError(null);
-    setShowSubjectInput(false);
+    setEditingSubject(false);
 
     let cancelled = false;
     setLoadingReplies(true);
@@ -206,7 +209,7 @@ export function MessagesInboxView({
     };
   }, [activeMessage?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Smooth scroll to the newest message in the thread
+  // Auto-scroll to latest message in thread
   useEffect(() => {
     if (!loadingReplies && activeMessage) {
       threadEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -215,7 +218,7 @@ export function MessagesInboxView({
 
   async function handleOpenConversation(msg: MessageAdminRow) {
     onSelectMessage(msg.id);
-    setMobileShowThread(true);
+    setShowThreadOnCompact(true);
     if (msg.status === "new") {
       try {
         await onStatusChange(msg.id, "read");
@@ -232,11 +235,11 @@ export function MessagesInboxView({
       await onStatusChange(activeMessage.id, status);
       const label =
         status === "read"
-          ? "Message marqué comme lu."
+          ? "Marqué comme lu."
           : status === "new"
-            ? "Message marqué comme non lu."
+            ? "Marqué comme non lu."
             : status === "replied"
-              ? "Message marqué comme répondu."
+              ? "Marqué comme répondu."
               : "Message archivé.";
       onNotify("success", label);
     } catch {
@@ -250,7 +253,7 @@ export function MessagesInboxView({
     if (!activeMessage || sending) return;
     const trimmed = replyBody.trim();
     if (!trimmed) {
-      setSendError("Veuillez saisir votre réponse avant d'envoyer.");
+      setSendError("Écrivez une réponse avant d'envoyer.");
       return;
     }
 
@@ -286,10 +289,10 @@ export function MessagesInboxView({
         activeMessage.id,
         data.reply?.createdAt || new Date().toISOString()
       );
-      onNotify("success", `Réponse envoyée par e-mail à ${activeMessage.email}.`);
+      onNotify("success", `Réponse envoyée à ${activeMessage.email}.`);
       composerRef.current?.focus();
     } catch {
-      const errMsg = "Erreur réseau lors de l'envoi de la réponse.";
+      const errMsg = "Erreur réseau lors de l'envoi.";
       setSendError(errMsg);
       onNotify("error", errMsg);
     } finally {
@@ -314,7 +317,7 @@ export function MessagesInboxView({
         );
       }
       if (!res.ok || !data.ok) {
-        const errMsg = data.error || "La nouvelle tentative d'envoi a échoué.";
+        const errMsg = data.error || "La nouvelle tentative a échoué.";
         setSendError(errMsg);
         onNotify("error", errMsg);
         return;
@@ -323,9 +326,9 @@ export function MessagesInboxView({
         activeMessage.id,
         data.reply?.createdAt || new Date().toISOString()
       );
-      onNotify("success", "Réponse renvoyée avec succès par e-mail.");
+      onNotify("success", "Réponse renvoyée par e-mail.");
     } catch {
-      onNotify("error", "Erreur réseau lors de la nouvelle tentative.");
+      onNotify("error", "Erreur réseau lors du renvoi.");
     } finally {
       setRetryingReplyId(null);
     }
@@ -347,64 +350,66 @@ export function MessagesInboxView({
 
   if (messages.length === 0) {
     return (
-      <div className="space-y-4">
-        <h2 className="ds-h3">Messages &amp; Contacts</h2>
-        <EmptyState
-          icon={<Mail className="h-5 w-5" />}
-          title="Aucun message"
-          description="Les messages envoyés depuis le formulaire de contact apparaîtront ici dans votre espace de discussion."
-        />
-      </div>
+      <EmptyState
+        icon={<Mail className="h-5 w-5" />}
+        title="Aucun message"
+        description="Les messages envoyés depuis le site apparaîtront ici."
+      />
     );
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="ds-h3">Messages &amp; Contacts</h2>
-          <p className="ds-body-sm mt-0.5">
-            Consultez vos demandes et répondez directement dans le fil de
-            discussion (envoi par e-mail).
-          </p>
+      {/* Clean top bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <h2 className="text-lg font-semibold tracking-tight text-[var(--color-text-primary)]">
+            Messages
+          </h2>
+          {counts.new > 0 && (
+            <Badge variant="accent">
+              {counts.new} {counts.new > 1 ? "nouveaux" : "nouveau"}
+            </Badge>
+          )}
         </div>
         {!smtpConfigured && (
           <Badge variant="warning">SMTP non configuré</Badge>
         )}
       </div>
 
-      <Card className="overflow-hidden border border-[var(--color-border)] bg-white p-0 shadow-[var(--shadow-sm)]">
-        <div className="grid min-h-[600px] lg:h-[calc(100dvh-190px)] lg:max-h-[820px] lg:grid-cols-12">
-          {/* LEFT PANE: Conversations list */}
+      {/* Main Inbox Container */}
+      <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-white shadow-[var(--shadow-sm)]">
+        <div className="grid xl:h-[calc(100dvh-180px)] xl:min-h-[580px] xl:max-h-[820px] xl:grid-cols-[360px_minmax(0,1fr)]">
+          {/* LEFT: Messages List */}
           <aside
-            className={`flex min-h-0 flex-col border-b border-[var(--color-border)] lg:col-span-4 lg:border-r lg:border-b-0 ${
-              mobileShowThread ? "hidden lg:flex" : "flex"
+            className={`min-w-0 flex-col border-[var(--color-border)] xl:flex xl:min-h-0 xl:border-r ${
+              showThreadOnCompact ? "hidden" : "flex"
             }`}
           >
-            {/* Search & filters */}
-            <div className="space-y-3 border-b border-[var(--color-border)] bg-[var(--color-bg-subtle)]/40 p-3.5">
+            {/* Search & single-line scrollable filter tabs */}
+            <div className="shrink-0 space-y-3 border-b border-[var(--color-border)] p-4">
               <div className="relative">
                 <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--color-text-muted)]" />
                 <input
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Rechercher un nom, objet, e-mail..."
-                  className="h-9 w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-white pr-8 pl-9 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/15 focus:outline-none"
+                  placeholder="Rechercher..."
+                  className="h-9 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-subtle)]/40 pr-8 pl-9 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] transition-colors focus:border-[var(--color-primary)] focus:bg-white focus:ring-2 focus:ring-[var(--color-primary)]/15 focus:outline-none"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery("")}
                     className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-0.5 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] cursor-pointer"
-                    aria-label="Effacer la recherche"
+                    aria-label="Effacer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex gap-1.5 overflow-x-auto pb-0.5">
                 {filterTabs.map((tab) => {
                   const active = filter === tab.id;
                   return (
@@ -412,18 +417,16 @@ export function MessagesInboxView({
                       key={tab.id}
                       type="button"
                       onClick={() => setFilter(tab.id)}
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                         active
                           ? "bg-[var(--color-primary)] text-white"
-                          : "bg-white text-[var(--color-text-secondary)] ring-1 ring-[var(--color-border)] hover:bg-[var(--color-bg-subtle)]"
+                          : "bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
                       }`}
                     >
                       <span>{tab.label}</span>
                       <span
-                        className={`text-[10px] ${
-                          active
-                            ? "text-white/80"
-                            : "text-[var(--color-text-muted)]"
+                        className={`text-[11px] ${
+                          active ? "text-white/80" : "text-[var(--color-text-muted)]"
                         }`}
                       >
                         {tab.count}
@@ -434,16 +437,16 @@ export function MessagesInboxView({
               </div>
             </div>
 
-            {/* Thread list */}
-            <div className="flex-1 divide-y divide-[var(--color-border)] overflow-y-auto">
+            {/* Rows */}
+            <div className="divide-y divide-[var(--color-border)] overflow-y-auto xl:flex-1">
               {filteredMessages.length === 0 ? (
-                <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
+                <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
                   <MessageSquare className="h-6 w-6 text-[var(--color-text-muted)]" />
-                  <p className="mt-2 text-sm font-medium text-[var(--color-text-primary)]">
-                    Aucun résultat
+                  <p className="mt-2.5 text-sm font-medium text-[var(--color-text-primary)]">
+                    Aucun message trouvé
                   </p>
                   <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                    Essayez un autre filtre ou mot-clé.
+                    Modifiez votre recherche ou changez de filtre.
                   </p>
                 </div>
               ) : (
@@ -452,24 +455,24 @@ export function MessagesInboxView({
                   const isUnread = msg.status === "new";
                   const replyCount = msg.replyCount ?? 0;
                   const displayTime = msg.lastReplyAt || msg.createdAt;
+
                   return (
                     <button
                       key={msg.id}
                       type="button"
                       onClick={() => handleOpenConversation(msg)}
-                      className={`group flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors cursor-pointer ${
+                      className={`flex w-full min-w-0 items-start gap-3 px-4 py-3.5 text-left transition-colors cursor-pointer ${
                         isSelected
                           ? "bg-[var(--color-primary-soft)]/70"
-                          : isUnread
-                            ? "bg-blue-50/35 hover:bg-[var(--color-bg-subtle)]"
-                            : "hover:bg-[var(--color-bg-subtle)]/70"
+                          : "hover:bg-[var(--color-bg-subtle)]/70"
                       }`}
                     >
+                      {/* Avatar */}
                       <div
                         className={`relative mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                           isSelected
                             ? "bg-[var(--color-primary)] text-white"
-                            : "bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)] ring-1 ring-[var(--color-border)]"
+                            : "bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)]"
                         }`}
                       >
                         {getInitials(msg.fullName)}
@@ -478,6 +481,7 @@ export function MessagesInboxView({
                         )}
                       </div>
 
+                      {/* Text column */}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
                           <span
@@ -504,15 +508,15 @@ export function MessagesInboxView({
                           {msg.subject}
                         </p>
 
-                        <p className="mt-0.5 line-clamp-1 text-xs text-[var(--color-text-muted)]">
+                        <p className="mt-0.5 truncate text-xs text-[var(--color-text-muted)]">
                           {msg.message}
                         </p>
 
-                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <div className="mt-2 flex items-center gap-2">
                           <ContentStatusBadge status={msg.status} />
                           {replyCount > 0 && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-bg-subtle)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-text-secondary)]">
-                              <Reply className="h-2.5 w-2.5" />
+                            <span className="inline-flex items-center gap-1 text-[11px] text-[var(--color-text-muted)]">
+                              <Reply className="h-3 w-3" />
                               {replyCount}
                             </span>
                           )}
@@ -525,70 +529,40 @@ export function MessagesInboxView({
             </div>
           </aside>
 
-          {/* RIGHT PANE: Conversation thread + Composer */}
+          {/* RIGHT: Conversation & Reply Page */}
           <section
-            className={`flex min-h-0 flex-col bg-[var(--color-bg-subtle)]/25 lg:col-span-8 ${
-              !mobileShowThread ? "hidden lg:flex" : "flex"
+            className={`min-w-0 flex-col bg-white xl:flex xl:min-h-0 ${
+              showThreadOnCompact ? "flex" : "hidden"
             }`}
           >
             {!activeMessage ? (
-              <div className="flex flex-1 flex-col items-center justify-center p-10 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
-                  <MessageSquare className="h-6 w-6" />
+              <div className="flex flex-1 flex-col items-center justify-center px-6 py-24 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)]">
+                  <MessageSquare className="h-5 w-5" />
                 </div>
-                <h3 className="ds-h4 mt-4">Sélectionnez une conversation</h3>
-                <p className="ds-body-sm mt-1 max-w-sm">
-                  Choisissez un message dans la liste à gauche pour lire
-                  l&apos;échange et répondre par e-mail.
+                <h3 className="mt-4 text-sm font-semibold text-[var(--color-text-primary)]">
+                  Aucune conversation ouverte
+                </h3>
+                <p className="mt-1 max-w-xs text-xs text-[var(--color-text-muted)]">
+                  Sélectionnez un message à gauche pour consulter le fil et répondre par e-mail.
                 </p>
               </div>
             ) : (
               <>
-                {/* Conversation Header */}
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--color-border)] bg-white px-4 py-3.5 sm:px-6">
-                  <div className="flex min-w-0 items-start gap-3">
+                {/* Action Toolbar */}
+                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--color-border)] px-4 py-3 sm:px-6">
+                  <div className="flex min-w-0 items-center gap-2.5">
                     <button
                       type="button"
-                      onClick={() => setMobileShowThread(false)}
-                      className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] lg:hidden cursor-pointer"
-                      aria-label="Retour à la liste"
+                      onClick={() => setShowThreadOnCompact(false)}
+                      className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-white px-2.5 py-1.5 text-xs font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)] xl:hidden cursor-pointer"
                     >
-                      <ArrowLeft className="h-4 w-4" />
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      Messages
                     </button>
-
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="truncate text-base font-semibold text-[var(--color-text-primary)]">
-                          {activeMessage.subject}
-                        </h3>
-                        <ContentStatusBadge status={activeMessage.status} />
-                      </div>
-                      <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--color-text-secondary)]">
-                        <span className="font-medium text-[var(--color-text-primary)]">
-                          {activeMessage.fullName}
-                        </span>
-                        <a
-                          href={`mailto:${activeMessage.email}`}
-                          className="text-[var(--color-primary)] hover:underline"
-                        >
-                          {activeMessage.email}
-                        </a>
-                        {activeMessage.organization && (
-                          <span>· {activeMessage.organization}</span>
-                        )}
-                      </p>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                        <Badge variant="neutral">
-                          {activeMessage.serviceType}
-                        </Badge>
-                        <span className="text-[11px] text-[var(--color-text-muted)]">
-                          Reçu le {formatDateTime(activeMessage.createdAt)}
-                        </span>
-                      </div>
-                    </div>
+                    <ContentStatusBadge status={activeMessage.status} />
                   </div>
 
-                  {/* Header Actions */}
                   <div className="flex shrink-0 items-center gap-1.5">
                     {activeMessage.status !== "replied" && (
                       <Button
@@ -597,36 +571,38 @@ export function MessagesInboxView({
                         size="sm"
                         disabled={updatingStatus}
                         onClick={() => handleQuickStatus("replied")}
-                        title="Marquer comme répondu"
                       >
                         <Check className="h-3.5 w-3.5" />
                         <span className="hidden sm:inline">Répondu</span>
                       </Button>
                     )}
 
-                    {activeMessage.status !== "new" ? (
-                      <button
-                        type="button"
-                        disabled={updatingStatus}
-                        onClick={() => handleQuickStatus("new")}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-white text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)] cursor-pointer"
-                        title="Marquer comme non lu"
-                        aria-label="Marquer comme non lu"
-                      >
-                        <Mail className="h-3.5 w-3.5" />
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={updatingStatus}
-                        onClick={() => handleQuickStatus("read")}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-white text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)] cursor-pointer"
-                        title="Marquer comme lu"
-                        aria-label="Marquer comme lu"
-                      >
-                        <MailOpen className="h-3.5 w-3.5" />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      disabled={updatingStatus}
+                      onClick={() =>
+                        handleQuickStatus(
+                          activeMessage.status === "new" ? "read" : "new"
+                        )
+                      }
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)] cursor-pointer"
+                      title={
+                        activeMessage.status === "new"
+                          ? "Marquer comme lu"
+                          : "Marquer comme non lu"
+                      }
+                      aria-label={
+                        activeMessage.status === "new"
+                          ? "Marquer comme lu"
+                          : "Marquer comme non lu"
+                      }
+                    >
+                      {activeMessage.status === "new" ? (
+                        <MailOpen className="h-4 w-4" />
+                      ) : (
+                        <Mail className="h-4 w-4" />
+                      )}
+                    </button>
 
                     <button
                       type="button"
@@ -638,7 +614,7 @@ export function MessagesInboxView({
                             : "archived"
                         )
                       }
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-white text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)] cursor-pointer"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)] cursor-pointer"
                       title={
                         activeMessage.status === "archived"
                           ? "Désarchiver"
@@ -651,40 +627,63 @@ export function MessagesInboxView({
                       }
                     >
                       {activeMessage.status === "archived" ? (
-                        <ArchiveRestore className="h-3.5 w-3.5" />
+                        <ArchiveRestore className="h-4 w-4" />
                       ) : (
-                        <Archive className="h-3.5 w-3.5" />
+                        <Archive className="h-4 w-4" />
                       )}
                     </button>
 
                     <button
                       type="button"
                       onClick={() => onRequestDelete(activeMessage)}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-white text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-error)]/40 hover:bg-[var(--color-error-soft)] hover:text-[var(--color-error)] cursor-pointer"
-                      title="Supprimer la conversation"
-                      aria-label="Supprimer la conversation"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-error)]/40 hover:bg-[var(--color-error-soft)] hover:text-[var(--color-error)] cursor-pointer"
+                      title="Supprimer"
+                      aria-label="Supprimer"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
 
-                {/* Thread Messages */}
-                <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6">
-                  {/* Initial client message */}
-                  <div className="flex items-start gap-2.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-semibold text-[var(--color-text-secondary)] ring-1 ring-[var(--color-border)]">
+                {/* Subject & Sender Summary */}
+                <div className="shrink-0 border-b border-[var(--color-border)] px-4 py-4 sm:px-6">
+                  <h3 className="break-words text-base font-semibold text-[var(--color-text-primary)] sm:text-lg">
+                    {activeMessage.subject}
+                  </h3>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--color-text-secondary)]">
+                    <span className="font-semibold text-[var(--color-text-primary)]">
+                      {activeMessage.fullName}
+                    </span>
+                    <a
+                      href={`mailto:${activeMessage.email}`}
+                      className="break-all text-[var(--color-primary)] hover:underline"
+                    >
+                      {activeMessage.email}
+                    </a>
+                    {activeMessage.organization && (
+                      <span>· {activeMessage.organization}</span>
+                    )}
+                    <span className="text-[var(--color-text-muted)]">
+                      · {formatDateTime(activeMessage.createdAt)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Conversation Thread */}
+                <div className="min-h-[260px] flex-1 space-y-5 overflow-y-auto bg-[var(--color-bg-subtle)]/35 px-4 py-5 sm:px-6">
+                  {/* Original client message */}
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] bg-white text-[11px] font-semibold text-[var(--color-text-secondary)]">
                       {getInitials(activeMessage.fullName)}
                     </div>
-                    <div className="max-w-[85%] space-y-1">
-                      <div className="flex items-center gap-1.5 text-[11px] text-[var(--color-text-muted)]">
+                    <div className="min-w-0 max-w-[85%] space-y-1 sm:max-w-[75%]">
+                      <div className="flex items-center gap-2 text-[11px] text-[var(--color-text-muted)]">
                         <span className="font-medium text-[var(--color-text-secondary)]">
                           {activeMessage.fullName}
                         </span>
-                        <span>·</span>
                         <span>{formatDateTime(activeMessage.createdAt)}</span>
                       </div>
-                      <div className="rounded-2xl rounded-tl-sm border border-[var(--color-border)] bg-white px-4 py-3 text-sm leading-relaxed text-[var(--color-text-primary)] whitespace-pre-wrap shadow-[var(--shadow-sm)]">
+                      <div className="break-words rounded-2xl rounded-tl-sm border border-[var(--color-border)] bg-white px-4 py-3 text-sm leading-relaxed text-[var(--color-text-primary)] whitespace-pre-wrap shadow-[var(--shadow-sm)]">
                         {activeMessage.message}
                       </div>
                     </div>
@@ -692,9 +691,9 @@ export function MessagesInboxView({
 
                   {/* Admin replies */}
                   {loadingReplies ? (
-                    <div className="flex items-center justify-center gap-2 py-4 text-xs text-[var(--color-text-muted)]">
+                    <div className="flex items-center justify-center gap-2 py-6 text-xs text-[var(--color-text-muted)]">
                       <Spinner className="h-4 w-4" />
-                      Chargement de l&apos;historique...
+                      Chargement des réponses...
                     </div>
                   ) : (
                     replies.map((reply) => (
@@ -702,7 +701,7 @@ export function MessagesInboxView({
                         key={reply.id}
                         className="flex flex-col items-end space-y-1"
                       >
-                        <div className="flex items-center gap-1.5 text-[11px] text-[var(--color-text-muted)]">
+                        <div className="flex flex-wrap items-center justify-end gap-2 text-[11px] text-[var(--color-text-muted)]">
                           {reply.emailSent ? (
                             <span className="inline-flex items-center gap-1 text-[var(--color-success)]">
                               <CheckCircle2 className="h-3 w-3" />
@@ -714,13 +713,10 @@ export function MessagesInboxView({
                               Échec d&apos;envoi
                             </span>
                           )}
-                          <span>·</span>
-                          <span>Vous</span>
-                          <span>·</span>
                           <span>{formatDateTime(reply.createdAt)}</span>
                         </div>
                         <div
-                          className={`max-w-[85%] rounded-2xl rounded-tr-sm px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap shadow-[var(--shadow-sm)] ${
+                          className={`min-w-0 max-w-[85%] break-words rounded-2xl rounded-tr-sm px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap shadow-[var(--shadow-sm)] sm:max-w-[75%] ${
                             reply.emailSent
                               ? "bg-[var(--color-primary)] text-white"
                               : "border border-[var(--color-error)]/40 bg-[var(--color-error-soft)] text-[var(--color-text-primary)]"
@@ -736,7 +732,7 @@ export function MessagesInboxView({
                                 type="button"
                                 disabled={retryingReplyId === reply.id}
                                 onClick={() => handleRetryReply(reply.id)}
-                                className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[11px] font-medium text-[var(--color-error)] ring-1 ring-[var(--color-error)]/30 hover:bg-red-50 disabled:opacity-60 cursor-pointer"
+                                className="inline-flex items-center gap-1 rounded-md bg-white px-2.5 py-1 text-[11px] font-medium text-[var(--color-error)] ring-1 ring-[var(--color-error)]/30 hover:bg-red-50 disabled:opacity-60 cursor-pointer"
                               >
                                 <RefreshCw
                                   className={`h-3 w-3 ${
@@ -756,48 +752,24 @@ export function MessagesInboxView({
                   <div ref={threadEndRef} />
                 </div>
 
-                {/* Sticky Reply Composer */}
-                <div className="border-t border-[var(--color-border)] bg-white px-4 py-3.5 sm:px-6">
+                {/* Reply Composer */}
+                <div className="shrink-0 space-y-2.5 border-t border-[var(--color-border)] bg-white px-4 py-4 sm:px-6">
                   {!smtpConfigured && (
-                    <div className="mb-3">
-                      <Alert variant="warning">
-                        Le serveur SMTP n&apos;est pas configuré. Utilisez «
-                        Ouvrir dans ma messagerie » en attendant.
-                      </Alert>
-                    </div>
+                    <Alert variant="warning">
+                      SMTP non configuré. Utilisez le lien « Messagerie » ci-dessous pour répondre.
+                    </Alert>
                   )}
 
-                  {sendError && (
-                    <div className="mb-3">
-                      <Alert variant="error">{sendError}</Alert>
-                    </div>
-                  )}
+                  {sendError && <Alert variant="error">{sendError}</Alert>}
 
-                  {showSubjectInput ? (
-                    <div className="mb-2.5">
-                      <Input
-                        label="Objet de l'e-mail"
-                        value={subject}
-                        onChange={(e) => setSubject(e.target.value)}
-                        placeholder="Re: ..."
-                      />
-                    </div>
-                  ) : (
-                    <div className="mb-2 flex items-center justify-between text-[11px] text-[var(--color-text-muted)]">
-                      <span className="truncate">
-                        Objet :{" "}
-                        <strong className="font-medium text-[var(--color-text-secondary)]">
-                          {subject}
-                        </strong>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setShowSubjectInput(true)}
-                        className="shrink-0 font-medium text-[var(--color-primary)] hover:underline cursor-pointer"
-                      >
-                        Modifier l&apos;objet
-                      </button>
-                    </div>
+                  {editingSubject && (
+                    <input
+                      type="text"
+                      value={subject}
+                      onChange={(e) => setSubject(e.target.value)}
+                      placeholder="Objet de la réponse"
+                      className="h-9 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white px-3 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/15 focus:outline-none"
+                    />
                   )}
 
                   <textarea
@@ -805,8 +777,8 @@ export function MessagesInboxView({
                     rows={3}
                     value={replyBody}
                     onChange={(e) => setReplyBody(e.target.value)}
-                    placeholder={`Répondre à ${activeMessage.fullName}... (Ctrl + Entrée pour envoyer)`}
-                    className="w-full resize-none rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-subtle)]/30 px-3.5 py-2.5 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-border-strong)] focus:border-[var(--color-primary)] focus:bg-white focus:ring-2 focus:ring-[var(--color-primary)]/15 focus:outline-none"
+                    placeholder={`Répondre à ${activeMessage.fullName}...`}
+                    className="w-full resize-none rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-subtle)]/30 px-3.5 py-2.5 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] transition-colors focus:border-[var(--color-primary)] focus:bg-white focus:ring-2 focus:ring-[var(--color-primary)]/15 focus:outline-none"
                     onKeyDown={(e) => {
                       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
                         e.preventDefault();
@@ -815,18 +787,22 @@ export function MessagesInboxView({
                     }}
                   />
 
-                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-3 text-[11px] text-[var(--color-text-muted)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-3 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => setEditingSubject((v) => !v)}
+                        className="font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] cursor-pointer"
+                      >
+                        {editingSubject ? "Masquer l'objet" : "Modifier l'objet"}
+                      </button>
                       <a
                         href={mailtoHref}
                         className="inline-flex items-center gap-1 font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
-                        Ouvrir dans ma messagerie
+                        Messagerie
                       </a>
-                      <span className="hidden sm:inline">
-                        Envoyé avec votre signature &amp; fil d&apos;e-mail
-                      </span>
                     </div>
 
                     <Button
@@ -846,7 +822,7 @@ export function MessagesInboxView({
             )}
           </section>
         </div>
-      </Card>
+      </div>
     </div>
   );
 }

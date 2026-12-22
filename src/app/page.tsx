@@ -12,7 +12,7 @@ import { Footer } from "@/components/Footer";
 import { SectionHeader } from "@/components/SectionHeader";
 import { ProjectCard } from "@/components/ProjectCard";
 import { CoverImage } from "@/components/CoverImage";
-import { ContactSection } from "@/components/ContactSection";
+import { CompactContactForm } from "@/components/CompactContactForm";
 import { Reveal } from "@/components/Reveal";
 import { TechMarquee } from "@/components/TechMarquee";
 import { Badge, ButtonLink, Card } from "@/components/ui";
@@ -22,7 +22,7 @@ import {
   siteProfile,
 } from "@/data/site";
 import { resolveProjectCover } from "@/lib/covers";
-import { getPublishedProjects, getSiteProfile } from "@/lib/queries";
+import { getPublishedProjects } from "@/lib/queries";
 
 export const revalidate = 60;
 
@@ -34,10 +34,7 @@ const pillarIcons = {
 } as const;
 
 export default async function HomePage() {
-  const [featuredProjects, liveProfile] = await Promise.all([
-    getPublishedProjects(3),
-    getSiteProfile(),
-  ]);
+  const featuredProjects = await getPublishedProjects(3);
 
   const pillars = servicesList.slice(0, 3);
   const leadProject = featuredProjects[0];
@@ -353,25 +350,21 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 6. CONTACT DIRECT */}
+        {/* 6. CONTACT */}
         <section
           id="contact"
           className="ds-section border-t border-[var(--color-border)] bg-[var(--color-bg-subtle)]/50"
         >
-          <div className="ds-container">
-            <div className="mb-12">
-              <SectionHeader
-                eyebrow="Contact"
-                titleLead="Parlons de votre"
-                titleAccent="projet."
-                subtitle="Décrivez votre besoin en infrastructure, cybersécurité ou développement web. Votre message est enregistré et transmis directement par e-mail."
-                actionHref="/contact"
-                actionLabel="Ouvrir la page contact"
-              />
+          <div className="ds-container max-w-2xl">
+            <div className="mb-8 text-center">
+              <p className="ds-eyebrow">Contact</p>
+              <h2 className="ds-h2 mt-2">
+                Envoyez un <span className="text-[var(--color-primary)]">message.</span>
+              </h2>
             </div>
 
             <Reveal>
-              <ContactSection profile={liveProfile} />
+              <CompactContactForm />
             </Reveal>
           </div>
         </section>

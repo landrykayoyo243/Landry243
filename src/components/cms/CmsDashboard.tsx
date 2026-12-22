@@ -323,7 +323,11 @@ export function CmsDashboard({
         </header>
 
         <main className="min-w-0 flex-1 overflow-x-clip p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto min-w-0 w-full max-w-6xl">
+          <div
+            className={`mx-auto min-w-0 w-full ${
+              section === "messages" && !editorState ? "max-w-7xl" : "max-w-6xl"
+            }`}
+          >
             {/* REUSABLE CONTENT EDITOR VIEW */}
             {editorState ? (
               <ContentForm
