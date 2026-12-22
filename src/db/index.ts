@@ -21,8 +21,8 @@ const globalForDb = globalThis as unknown as {
 const client =
   globalForDb.conn ??
   postgres(connectionString, {
-    max: isLocalDb ? 5 : 1,
-    idle_timeout: 5,
+    max: 5,
+    idle_timeout: 10,
     connect_timeout: 15,
     prepare: false,
     ...(isLocalDb ? {} : { ssl: "require" }),

@@ -16,6 +16,7 @@ import { getNewsletterSettings } from "@/lib/newsletter";
 import { CmsDashboard } from "@/components/cms/CmsDashboard";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 export default async function AdminPage() {
   const session = await getAdminSession();
