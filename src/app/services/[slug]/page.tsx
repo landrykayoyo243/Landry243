@@ -187,29 +187,6 @@ export default async function ServiceDetailPage({
             </Card>
           </section>
 
-          {/* Méthode d'intervention en 3 étapes */}
-          <section className="border-t border-[var(--color-border)] pt-9">
-            <h2 className="ds-eyebrow">Déroulement de l&apos;intervention</h2>
-            <div className="mt-4 grid gap-4 md:grid-cols-3">
-              {service.methodology.map((item) => (
-                <div
-                  key={item.step}
-                  className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5"
-                >
-                  <span className="font-mono text-xs font-semibold text-[var(--color-primary)]">
-                    Étape {item.step}
-                  </span>
-                  <h3 className="mt-1.5 text-sm font-semibold text-[var(--color-text-primary)]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
-                    {item.detail}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-
           {/* Réalisations associées */}
           {relatedProjects.length > 0 && (
             <section className="border-t border-[var(--color-border)] pt-9">
