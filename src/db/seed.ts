@@ -10,6 +10,7 @@ import {
 } from "./schema";
 import { eq } from "drizzle-orm";
 import { migrateRealProjects } from "./migrate-real-projects";
+import { migrateRealArticles } from "./migrate-real-articles";
 
 async function seed() {
   console.log("Seeding PostgreSQL database landry_portfolio...");
@@ -67,45 +68,7 @@ async function seed() {
   // 5. Articles / Insights
   const existingArticles = await db.select().from(articles);
   if (existingArticles.length === 0) {
-    await db.insert(articles).values([
-      {
-        slug: "architecture-reseau-segmentee-pme-rdc",
-        title: "Pourquoi segmenter votre réseau d'entreprise avant qu'il ne soit trop tard",
-        category: "Réseaux & Sécurité",
-        excerpt:
-          "Un réseau plat expose chaque poste à la moindre compromission. Voici comment structurer vos VLANs sans bloquer vos équipes.",
-        content: `La majorité des incidents critiques que j'audite dans les PME proviennent d'un même point faible : un réseau plat où serveurs, postes utilisateurs, caméras IP et invités partagent le même domaine de diffusion.\n\n### 1. Isoler par niveau de criticité\nSéparez au minimum : Administration/Serveurs, Utilisateurs métiers, IoT/Caméras et Réseau Invités. Chaque VLAN dispose de ses propres règles de pare-feu.\n\n### 2. Appliquer le moindre privilège\nUn poste comptable n'a pas besoin de communiquer directement avec le contrôleur des caméras ou les autres postes en SMB. Bloquer les flux latéraux stoppe la propagation des ransomwares.\n\n### 3. Documenter et superviser\nUne bonne architecture reste simple à maintenir : adressage logique, étiquetage clair et alertes automatiques en cas de saturation ou de perte de lien.`,
-        readTime: "4 min",
-        coverImage: "/images/articles/segmentation-reseau.png",
-        featured: true,
-        published: true,
-      },
-      {
-        slug: "regle-3-2-1-sauvegardes-entreprises",
-        title: "Sauvegardes en entreprise : passer de la copie manuelle à la résilience 3-2-1",
-        category: "Continuité",
-        excerpt:
-          "Copier ses fichiers sur un disque dur externe au bureau ne suffit plus. Retour sur une stratégie de sauvegarde réellement fiable.",
-        content: `Une sauvegarde qui n'a jamais été testée en restauration n'est qu'une illusion de sécurité. Trop d'organisations découvrent leurs fichiers corrompus le jour où un disque lâche ou qu'un chiffrement malveillant survient.\n\n### La règle 3-2-1 expliquée simplement\n- **3 copies** de vos données (production + 2 sauvegardes)\n- **2 supports différents** (ex: NAS local + stockage distant/cloud chiffré)\n- **1 copie hors-site** et déconnectée logiquement (immuable)\n\n### L'automatisation avant tout\nEn éliminant l'intervention humaine quotidienne grâce à des tâches planifiées vérifiées, vous garantissez la continuité de votre activité même en cas d'imprévu majeur.`,
-        readTime: "3 min",
-        coverImage: "/images/articles/regle-sauvegarde-321.png",
-        featured: true,
-        published: true,
-      },
-      {
-        slug: "postgresql-coeur-applications-metier",
-        title: "Pourquoi je choisis PostgreSQL pour les applications métier critiques",
-        category: "Ingénierie Web",
-        excerpt:
-          "Fiabilité transactionnelle, intégrité des données et performances durables : les raisons concrètes d'un choix d'architecture éprouvé.",
-        content: `Lorsqu'une entreprise passe d'outils dispersés à une application web centralisée, la base de données devient la colonne vertébrale de son activité.\n\n### Intégrité et rigueur\nPostgreSQL offre des contraintes strictes, des transactions ACID éprouvées et un typage riche (JSONB, index GIN, vues matérialisées) qui évitent les incohérences silencieuses.\n\n### Évolutivité maîtrisée\nAssocié à Drizzle ORM et TypeScript, le schéma reste lisible, versionné et auditable — un atout décisif pour la maintenance sur le long terme.`,
-        readTime: "4 min",
-        coverImage: "/images/articles/segmentation-reseau.png",
-        featured: true,
-        published: true,
-      },
-    ]);
-    console.log("✓ Articles seeded (3)");
+    await migrateRealArticles();
   }
 
   // 5. Sample Contact Messages (Test Data)
