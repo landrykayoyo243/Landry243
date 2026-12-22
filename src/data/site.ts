@@ -29,6 +29,12 @@ export const brands = [
   { name: "Cisco Networking", role: "Validation académique", city: "Academy" },
 ];
 
+export interface ServiceMethodStep {
+  step: string;
+  title: string;
+  detail: string;
+}
+
 export interface ServiceItem {
   id: string;
   slug: string;
@@ -37,9 +43,12 @@ export interface ServiceItem {
   subtitle: string;
   description: string;
   overview: string;
+  approach: string;
   coverImage: string;
   deliverables: string[];
   benefits: string[];
+  methodology: ServiceMethodStep[];
+  useCases: string[];
   relatedCategory?: string;
   icon: "network" | "shield" | "code" | "wrench";
 }
@@ -54,18 +63,43 @@ export const servicesList: ServiceItem[] = [
     description:
       "Conception de réseaux, installation de serveurs et virtualisation pour assurer une communication fluide et stable entre vos équipements.",
     overview:
-      "Une infrastructure informatique mal dimensionnée ralentit toute l'organisation. Nous concevons des réseaux segmentés (VLAN), des serveurs virtualisés haute disponibilité et des interconnexions multi-sites fiables pour garantir la continuité de vos opérations.",
+      "Une infrastructure informatique mal dimensionnée ralentit toute l'organisation : coupures Wi-Fi répétées, accès lents aux fichiers partagés ou pannes serveur bloquantes. Nous concevons des réseaux locaux segmentés (VLAN), des serveurs virtualisés haute disponibilité et des interconnexions multi-sites fiables.",
+    approach:
+      "Chaque déploiement repose sur une topologie claire, un adressage IP documenté et une redondance adaptée à vos contraintes terrain (multi-WAN, onduleurs, supervision en temps réel), afin que vos équipes travaillent sans friction au quotidien.",
     coverImage: "/images/services/systemes-reseaux.svg",
     deliverables: [
-      "Installation et configuration de réseaux",
-      "Mise en place et administration de serveurs",
-      "Virtualisation et gestion des infrastructures",
-      "Configuration et optimisation des équipements",
+      "Architecture réseau segmentée (LAN, VLAN, Wi-Fi d'entreprise)",
+      "Installation et administration de serveurs Windows / Linux",
+      "Virtualisation (Proxmox, VMware, Hyper-V) et stockage centralisé",
+      "Interconnexion VPN multi-sites et basculement automatique (Failover)",
+      "Documentation complète du câblage, des plages IP et des accès",
     ],
     benefits: [
-      "Réduction drastique des coupures et congestions réseau",
-      "Centralisation des ressources et supervision proactive",
-      "Architecture évolutive prête pour la croissance de vos équipes",
+      "Réduction nette des coupures et congestions réseau",
+      "Ressources centralisées, sauvegardables et faciles à superviser",
+      "Architecture évolutive prête pour l'arrivée de nouveaux postes ou sites",
+    ],
+    methodology: [
+      {
+        step: "01",
+        title: "Audit de l'existant",
+        detail: "Cartographie des équipements, analyse des goulots d'étranglement et évaluation des besoins de charge.",
+      },
+      {
+        step: "02",
+        title: "Architecture & Segmentation",
+        detail: "Séparation des flux (serveurs, bureautique, IoT/caméras, invités) et dimensionnement de la redondance.",
+      },
+      {
+        step: "03",
+        title: "Déploiement & Recette",
+        detail: "Installation sans interruption majeure, tests de bascule et remise d'un dossier technique complet.",
+      },
+    ],
+    useCases: [
+      "PME en croissance souhaitant structurer son réseau",
+      "Entreprise multi-sites (siège + entrepôt ou agences)",
+      "Clinique, école ou institution nécessitant un réseau stable",
     ],
     relatedCategory: "Infrastructures",
     icon: "network",
@@ -79,18 +113,43 @@ export const servicesList: ServiceItem[] = [
     description:
       "Sécurisation des accès, protection des réseaux et sauvegardes fiables pour prévenir les incidents et limiter les interruptions.",
     overview:
-      "Les menaces informatiques touchent toutes les organisations, quelle que soit leur taille. Nous auditons vos points d'exposition, durcissons vos accès distants (VPN, pare-feu, MFA) et déployons des sauvegardes chiffrées et testées selon la règle 3-2-1.",
+      "Les ransomwares, le vol d'identifiants et les erreurs de manipulation touchent toutes les organisations, quelle que soit leur taille. Nous auditons vos points d'exposition, durcissons vos pare-feu et accès distants (VPN, MFA), et isolons les flux latéraux pour contenir tout incident.",
+    approach:
+      "La protection technique s'accompagne d'une véritable stratégie de reprise d'activité : mise en place de sauvegardes automatisées, chiffrées et immuables selon la règle 3-2-1-1-0, avec tests réguliers de restauration.",
     coverImage: "/images/services/cybersecurite.jpg",
     deliverables: [
-      "Analyse et vérification de la sécurité",
-      "Sécurisation des réseaux et des accès",
-      "Mise en place de sauvegardes",
-      "Protection et gestion des données",
+      "Audit de sécurité réseau, postes et comptes à privilèges",
+      "Durcissement pare-feu, filtrage des flux et accès VPN + MFA",
+      "Déploiement de sauvegardes automatisées 3-2-1-1-0 (NAS + hors-site)",
+      "Chiffrement des données sensibles et gestion des droits d'accès",
+      "Plan de reprise d'activité (PRA) et tests de restauration documentés",
     ],
     benefits: [
-      "Protection efficace contre les ransomwares et accès non autorisés",
-      "Restauration rapide et vérifiée en cas d'incident matériel",
-      "Conformité et maîtrise complète de vos actifs sensibles",
+      "Surface d'attaque fortement réduite contre les ransomwares et intrusions",
+      "Capacité de restauration rapide et vérifiée en cas de sinistre",
+      "Maîtrise claire de qui accède à quelles données dans l'organisation",
+    ],
+    methodology: [
+      {
+        step: "01",
+        title: "Diagnostic des vulnérabilités",
+        detail: "Revue des ports exposés, des droits Active Directory / locaux et de l'état réel des sauvegardes.",
+      },
+      {
+        step: "02",
+        title: "Durcissement & Cloisonnement",
+        detail: "Application du moindre privilège, fermeture des services inutiles et sécurisation des accès distants.",
+      },
+      {
+        step: "03",
+        title: "Sauvegarde & Tests de reprise",
+        detail: "Automatisation des copies immuables et validation pratique du délai de restauration.",
+      },
+    ],
+    useCases: [
+      "Protection des dossiers financiers, RH ou médicaux",
+      "Sécurisation du télétravail et des accès distants",
+      "Mise en conformité et prévention post-incident",
     ],
     relatedCategory: "Cybersécurité",
     icon: "shield",
@@ -104,18 +163,43 @@ export const servicesList: ServiceItem[] = [
     description:
       "Création de sites web, applications et plateformes métier simples à utiliser, fiables et adaptées à votre façon de travailler.",
     overview:
-      "Nous développons des plateformes web modernes, rapides et connectées à des bases de données PostgreSQL robustes. Chaque outil est conçu autour de vos processus réels pour remplacer les fichiers dispersés par une interface claire et sécurisée.",
+      "Beaucoup d'entreprises perdent du temps entre fichiers Excel dispersés, validations manuelles et outils génériques mal adaptés. Nous concevons des plateformes web sur mesure, rapides et sécurisées, appuyées sur Next.js, TypeScript et PostgreSQL.",
+    approach:
+      "Chaque interface est pensée pour vos équipes réelles (bureau comme mobile), avec des workflows simples, des rôles utilisateurs clairs, une base de données relationnelle rigoureuse et un hébergement optimisé pour la performance et le SEO.",
     coverImage: "/images/services/developpement-web.svg",
     deliverables: [
-      "Conception de sites web",
-      "Développement d'applications web",
-      "Création de plateformes métier",
-      "Conception et gestion de bases de données",
+      "Sites vitrines professionnels rapides et optimisés SEO",
+      "Applications web métier (gestion, facturation, suivi, portails clients)",
+      "Conception d'API sécurisées et bases de données PostgreSQL",
+      "Espaces d'administration sur mesure avec gestion des droits",
+      "Déploiement continu, certificat SSL et supervision de disponibilité",
     ],
     benefits: [
-      "Interface sur mesure adaptée au terrain et au mobile",
-      "Données centralisées, fiables et traçables en temps réel",
-      "Code maintenable et performant basé sur TypeScript et Next.js",
+      "Outil ergonomique parfaitement aligné sur vos processus internes",
+      "Données centralisées, fiables et accessibles en temps réel sur mobile et PC",
+      "Base technique moderne, maintenable et sans verrouillage propriétaire",
+    ],
+    methodology: [
+      {
+        step: "01",
+        title: "Cadrage métier",
+        detail: "Analyse de vos processus actuels, définition des écrans clés et modélisation des données.",
+      },
+      {
+        step: "02",
+        title: "Développement itératif",
+        detail: "Construction de l'interface, des API et des tests avec démonstrations régulières sur environnement de prévisualisation.",
+      },
+      {
+        step: "03",
+        title: "Mise en ligne & Prise en main",
+        detail: "Déploiement sécurisé en production, formation de vos utilisateurs et suivi post-lancement.",
+      },
+    ],
+    useCases: [
+      "Digitalisation de processus internes (stocks, demandes, suivi)",
+      "Lancement d'une plateforme de services, marketplace ou portail client",
+      "Refonte d'un site institutionnel avec CMS intégré",
     ],
     relatedCategory: "Ingénierie Web",
     icon: "code",
@@ -129,18 +213,43 @@ export const servicesList: ServiceItem[] = [
     description:
       "Diagnostic, dépannage et entretien de vos équipements pour résoudre rapidement les pannes et maintenir vos outils opérationnels.",
     overview:
-      "Un parc informatique performant exige un suivi régulier. Nous intervenons en maintenance préventive et corrective pour diagnostiquer les pannes matérielles ou logicielles, optimiser vos postes et assister vos collaborateurs au quotidien.",
+      "Un parc informatique sans suivi finit par accumuler lenteurs, pannes matérielles et failles logicielles. Nous assurons la maintenance préventive et corrective de vos postes de travail, imprimantes réseau, serveurs et logiciels bureautiques.",
+    approach:
+      "Nous privilégions la clarté et la réactivité : diagnostic méthodique, intervention sur site ou à distance, suivi des mises à jour critiques et conseil objectif avant tout renouvellement matériel.",
     coverImage: "/images/services/support-maintenance.jpg",
     deliverables: [
-      "Diagnostic et dépannage informatique",
-      "Assistance technique",
-      "Maintenance préventive et corrective",
-      "Suivi et entretien des équipements",
+      "Diagnostic matériel et logiciel approfondi sur postes et serveurs",
+      "Assistance technique à distance et interventions sur site",
+      "Maintenance préventive (nettoyage, mises à jour OS, vérification disques)",
+      "Préparation et déploiement standardisé de nouveaux postes de travail",
+      "Suivi de parc et recommandations d'évolution matérielle",
     ],
     benefits: [
-      "Intervention rapide et diagnostic précis sans perte de temps",
-      "Allongement de la durée de vie de votre matériel",
-      "Interlocuteur unique et réactif pour vos équipes",
+      "Résolution rapide des incidents bloquants pour vos collaborateurs",
+      "Allongement concret de la durée de vie de votre parc informatique",
+      "Interlocuteur unique qui connaît déjà votre environnement technique",
+    ],
+    methodology: [
+      {
+        step: "01",
+        title: "Prise en charge & Diagnostic",
+        detail: "Identification rapide de la cause racine (matérielle, réseau ou logicielle) sans bricolage.",
+      },
+      {
+        step: "02",
+        title: "Résolution & Sécurisation",
+        detail: "Correction durable du problème, mise à jour du système et vérification des sauvegardes.",
+      },
+      {
+        step: "03",
+        title: "Prévention continue",
+        detail: "Contrôles périodiques programmés pour anticiper l'usure matérielle et éviter les arrêts imprévus.",
+      },
+    ],
+    useCases: [
+      "PME sans service informatique interne dédié",
+      "Remise à niveau d'un parc informatique ralenti ou instable",
+      "Accompagnement récurrent de équipes bureautiques et direction",
     ],
     icon: "wrench",
   },
