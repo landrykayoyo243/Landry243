@@ -6,6 +6,46 @@ import {
   toAbsoluteImageUrl,
 } from "@/lib/site-url";
 
+function detectOgImageType(src: string): string {
+  const clean = src.split(/[?#]/)[0].toLowerCase();
+  if (clean.endsWith(".png")) return "image/png";
+  if (clean.endsWith(".webp")) return "image/webp";
+  if (clean.endsWith(".gif")) return "image/gif";
+  return "image/jpeg";
+}
+
+function resolveSocialImage(src?: string | null): {
+  url: string;
+  type: string;
+  isDefault: boolean;
+} {
+  const trimmed = src?.trim() || "";
+  const cleanPath = trimmed.split(/[?#]/)[0].toLowerCase();
+
+  if (!trimmed || cleanPath.endsWith(".svg")) {
+    return {
+      url: absoluteUrl("/og-landry-net.jpg"),
+      type: "image/jpeg",
+      isDefault: true,
+    };
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    return {
+      url: absoluteUrl(`/api/og-image?src=${encodeURIComponent(trimmed)}`),
+      type: detectOgImageType(trimmed),
+      isDefault: false,
+    };
+  }
+
+  const absolute = toAbsoluteImageUrl(trimmed);
+  return {
+    url: absolute,
+    type: detectOgImageType(trimmed),
+    isDefault: cleanPath === "/og-landry-net.jpg",
+  };
+}
+
 export function buildPageMetadata(params: {
   title: string;
   description: string;
@@ -18,7 +58,7 @@ export function buildPageMetadata(params: {
   const url = params.canonical?.trim()
     ? absoluteUrl(params.canonical.trim())
     : absoluteUrl(params.path);
-  const ogImage = toAbsoluteImageUrl(params.image);
+  const ogImage = resolveSocialImage(params.image);
 
   return {
     title: params.title,
@@ -36,9 +76,9 @@ export function buildPageMetadata(params: {
       ...(params.publishedTime ? { publishedTime: params.publishedTime } : {}),
       images: [
         {
-          url: ogImage,
-          width: 1200,
-          height: 630,
+          url: ogImage.url,
+          type: ogImage.type,
+          ...(ogImage.isDefault ? { width: 1200, height: 630 } : {}),
           alt: params.title,
         },
       ],
@@ -49,7 +89,7 @@ export function buildPageMetadata(params: {
       creator: "@Landrykayoyo",
       title: params.title,
       description: params.description,
-      images: [ogImage],
+      images: [ogImage.url],
     },
   };
 }

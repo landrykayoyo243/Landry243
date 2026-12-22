@@ -1,10 +1,10 @@
 const SKIP_MIME = new Set(["image/svg+xml", "image/gif"]);
-const MAX_DIMENSION = 1600;
-const SKIP_IF_UNDER_BYTES = 180 * 1024; // 180 Ko
+const MAX_DIMENSION = 1200;
+const SKIP_IF_UNDER_BYTES = 150 * 1024; // 150 Ko
 
 /**
  * Redimensionne et compresse automatiquement une image côté navigateur
- * avant son envoi vers le serveur / Supabase Storage (objectif : quelques dizaines/centaines de Ko).
+ * avant son envoi vers le serveur / Supabase Storage (JPEG léger, compatible aperçus sociaux).
  */
 export async function optimizeImageBeforeUpload(file: File): Promise<File> {
   if (typeof window === "undefined") return file;
@@ -25,7 +25,7 @@ export async function optimizeImageBeforeUpload(file: File): Promise<File> {
     const height = img.naturalHeight || img.height;
 
     const needsResize = width > MAX_DIMENSION || height > MAX_DIMENSION;
-    if (!needsResize && file.size <= SKIP_IF_UNDER_BYTES) {
+    if (!needsResize && file.size <= SKIP_IF_UNDER_BYTES && file.type === "image/jpeg") {
       URL.revokeObjectURL(imgUrl);
       return file;
     }
@@ -49,21 +49,24 @@ export async function optimizeImageBeforeUpload(file: File): Promise<File> {
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
+    // Fond blanc pour éviter les zones noires si la source est un PNG transparent
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, targetW, targetH);
     ctx.drawImage(img, 0, 0, targetW, targetH);
     URL.revokeObjectURL(imgUrl);
 
-    const outputMime = "image/webp";
+    const outputMime = "image/jpeg";
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, outputMime, 0.82)
     );
 
-    if (!blob || (blob.size >= file.size && !needsResize)) {
+    if (!blob || (blob.size >= file.size && !needsResize && file.type === outputMime)) {
       return file;
     }
 
     const baseName = file.name.replace(/\.[^/.]+$/, "") || "media";
-    return new File([blob], `${baseName}.webp`, {
-      type: blob.type || outputMime,
+    return new File([blob], `${baseName}.jpg`, {
+      type: outputMime,
       lastModified: Date.now(),
     });
   } catch {
