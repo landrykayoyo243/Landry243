@@ -13,7 +13,9 @@
     "db:push:prod": "node --env-file=.env.production ./node_modules/drizzle-kit/bin.cjs push",
     "db:seed:prod": "npx tsx --env-file=.env.production src/db/seed.ts",
     "db:bucket:prod": "npx tsx --env-file=.env.production src/db/migrate-supabase.ts",
-    "db:setup:prod": "npm run db:push:prod && npm run db:bucket:prod && npm run db:seed:prod"
+    "db:setup:prod": "npm run db:push:prod && npm run db:bucket:prod && npm run db:seed:prod",
+    "db:projects:local": "npx tsx --env-file=.env src/db/migrate-real-projects.ts",
+    "db:projects:prod": "npx tsx --env-file=.env.production src/db/migrate-real-projects.ts"
   },
   "dependencies": {
     "@tiptap/extension-image": "^3.35.3",

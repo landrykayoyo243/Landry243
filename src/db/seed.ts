@@ -9,6 +9,7 @@ import {
   adminUsers,
 } from "./schema";
 import { eq } from "drizzle-orm";
+import { migrateRealProjects } from "./migrate-real-projects";
 
 async function seed() {
   console.log("Seeding PostgreSQL database landry_portfolio...");
@@ -60,89 +61,7 @@ async function seed() {
   // 3. Projects
   const existingProjects = await db.select().from(projects);
   if (existingProjects.length === 0) {
-    await db.insert(projects).values([
-      {
-        slug: "segmentation-reseau-haute-disponibilite-inpp",
-        title: "Refonte Réseau & Haute Disponibilité Multi-Sites",
-        client: "Institution Provinciale (Lubumbashi)",
-        category: "Infrastructures",
-        year: "2026",
-        summary:
-          "Modernisation complète du cœur de réseau avec segmentation VLAN, redondance WAN et supervision temps réel.",
-        challenge:
-          "Réseau plat sujet aux congestions et aux coupures fréquentes impactant les services administratifs et pédagogiques.",
-        solution:
-          "Déploiement d'une architecture segmentée par départements (VLANs), basculement automatique multi-FAI, et centralisation des logs.",
-        impact:
-          "Disponibilité portée à 99,8 % et réduction de 70 % des incidents de connectivité dès le premier trimestre.",
-        techStack: ["MikroTik", "VLAN 802.1Q", "VPN IPSec", "Zabbix", "Linux"],
-        coverImage: "/images/projects/reseau-haute-disponibilite.png",
-        featured: true,
-        published: true,
-        sortOrder: 1,
-      },
-      {
-        slug: "audit-securite-durcissement-xsecurity",
-        title: "Durcissement & Sauvegarde Immuable des Serveurs",
-        client: "XSECURITY Partners",
-        category: "Cybersécurité",
-        year: "2026",
-        summary:
-          "Mise en conformité sécuritaire d'un parc de serveurs critiques et automatisation des sauvegardes hors-site chiffrées.",
-        challenge:
-          "Exposition aux ransomwares due à des accès RDP ouverts et à l'absence de sauvegardes isolées.",
-        solution:
-          "Fermeture des ports critiques derrière un VPN WireGuard avec MFA, durcissement SSH/TLS et réplication chiffrée quotidienne.",
-        impact:
-          "Surface d'attaque réduite de 85 % et temps de restauration testé sous les 25 minutes.",
-        techStack: ["WireGuard", "pfSense", "Proxmox", "BorgBackup", "AES-256"],
-        coverImage: "/images/projects/durcissement-sauvegarde.png",
-        featured: true,
-        published: true,
-        sortOrder: 2,
-      },
-      {
-        slug: "plateforme-gestion-interventions-postgresql",
-        title: "Portail de Suivi Technique & Ticketing",
-        client: "PME Industrielle — Haut-Katanga",
-        category: "Ingénierie Web",
-        year: "2025",
-        summary:
-          "Application web métier sur mesure permettant le suivi des demandes d'intervention, des équipements et des SLA.",
-        challenge:
-          "Suivi des pannes dispersé sur des feuilles Excel et échanges WhatsApp sans traçabilité.",
-        solution:
-          "Conception d'une application Next.js + PostgreSQL avec tableaux de bord par priorité, alertes email automatisées et exports.",
-        impact:
-          "Temps moyen de résolution divisé par deux et visibilité complète sur le parc matériel.",
-        techStack: ["Next.js", "TypeScript", "PostgreSQL", "Drizzle ORM", "Tailwind CSS"],
-        coverImage: "/images/projects/portail-ticketing.png",
-        featured: true,
-        published: true,
-        sortOrder: 3,
-      },
-      {
-        slug: "virtualisation-cluster-prive-pme",
-        title: "Cluster de Virtualisation & Continuité d'Activité",
-        client: "Cabinet Conseil & Finance",
-        category: "Infrastructures",
-        year: "2025",
-        summary:
-          "Consolidation de 6 serveurs physiques vieillissants vers un cluster virtualisé redondant avec réplication instantanée.",
-        challenge:
-          "Coûts énergétiques élevés, matériel vieillissant et risque de perte de données comptables.",
-        solution:
-          "Migration vers un cluster Proxmox VE à deux nœuds avec stockage ZFS répliqué et onduleurs supervisés.",
-        impact:
-          "Économie de 45 % sur la maintenance matérielle et reprise sur sinistre inférieure à 5 minutes.",
-        techStack: ["Proxmox VE", "ZFS", "Debian", "UPS NUT", "VLAN"],
-        coverImage: "/images/projects/cluster-virtualisation.png",
-        featured: false,
-        published: true,
-        sortOrder: 4,
-      },
-    ]);
-    console.log("✓ Projects seeded (4)");
+    await migrateRealProjects();
   }
 
   // 5. Articles / Insights
