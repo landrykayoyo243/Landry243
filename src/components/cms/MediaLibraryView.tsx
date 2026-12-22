@@ -12,6 +12,7 @@ import {
   Input,
   Modal,
 } from "@/components/ui";
+import { optimizeImageBeforeUpload } from "@/lib/image-compress";
 import type { MediaAssetRow } from "./types";
 
 interface MediaLibraryViewProps {
@@ -53,8 +54,9 @@ export function MediaLibraryView({
   async function handleUpload(file: File) {
     setUploading(true);
     try {
+      const optimized = await optimizeImageBeforeUpload(file);
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", optimized);
       fd.append("folder", folderFilter === "all" ? "general" : folderFilter);
       const res = await fetch("/api/admin/media", { method: "POST", body: fd });
       const data = await res.json();

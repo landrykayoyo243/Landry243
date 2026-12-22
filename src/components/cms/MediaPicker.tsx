@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ImagePlus, Search, Upload, X } from "lucide-react";
 import { Alert, Button, EmptyState, Spinner } from "@/components/ui";
+import { optimizeImageBeforeUpload } from "@/lib/image-compress";
 import type { MediaAssetRow } from "./types";
 
 interface MediaPickerProps {
@@ -48,8 +49,9 @@ export function MediaPicker({
     setUploading(true);
     setError("");
     try {
+      const optimized = await optimizeImageBeforeUpload(file);
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", optimized);
       fd.append("folder", defaultFolder);
       const res = await fetch("/api/admin/media", { method: "POST", body: fd });
       const data = await res.json();

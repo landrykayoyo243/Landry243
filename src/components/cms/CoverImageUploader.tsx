@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ImagePlus, Trash2, Upload } from "lucide-react";
 import { Alert, Button, Card, Input } from "@/components/ui";
+import { optimizeImageBeforeUpload } from "@/lib/image-compress";
 import { MediaPicker } from "./MediaPicker";
 
 interface CoverImageUploaderProps {
@@ -26,8 +27,9 @@ export function CoverImageUploader({
     setUploading(true);
     setError("");
     try {
+      const optimized = await optimizeImageBeforeUpload(file);
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", optimized);
       fd.append("folder", folder);
       const res = await fetch("/api/admin/media", { method: "POST", body: fd });
       const data = await res.json();
