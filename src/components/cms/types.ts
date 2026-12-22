@@ -77,6 +77,8 @@ export interface MessageAdminRow {
   status: string;
   emailSent: boolean;
   createdAt: string;
+  replyCount?: number;
+  lastReplyAt?: string | null;
 }
 
 export interface ContactReplyRow {

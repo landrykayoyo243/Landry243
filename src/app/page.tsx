@@ -12,7 +12,7 @@ import { Footer } from "@/components/Footer";
 import { SectionHeader } from "@/components/SectionHeader";
 import { ProjectCard } from "@/components/ProjectCard";
 import { CoverImage } from "@/components/CoverImage";
-import { CTABanner } from "@/components/CTABanner";
+import { ContactSection } from "@/components/ContactSection";
 import { Reveal } from "@/components/Reveal";
 import { TechMarquee } from "@/components/TechMarquee";
 import { Badge, ButtonLink, Card } from "@/components/ui";
@@ -22,7 +22,7 @@ import {
   siteProfile,
 } from "@/data/site";
 import { resolveProjectCover } from "@/lib/covers";
-import { getPublishedProjects } from "@/lib/queries";
+import { getPublishedProjects, getSiteProfile } from "@/lib/queries";
 
 export const revalidate = 60;
 
@@ -34,7 +34,10 @@ const pillarIcons = {
 } as const;
 
 export default async function HomePage() {
-  const featuredProjects = await getPublishedProjects(3);
+  const [featuredProjects, liveProfile] = await Promise.all([
+    getPublishedProjects(3),
+    getSiteProfile(),
+  ]);
 
   const pillars = servicesList.slice(0, 3);
   const leadProject = featuredProjects[0];
@@ -350,11 +353,25 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 6. CTA FINAL */}
-        <section className="bg-white pb-20 pt-4 sm:pb-28">
+        {/* 6. CONTACT DIRECT */}
+        <section
+          id="contact"
+          className="ds-section border-t border-[var(--color-border)] bg-[var(--color-bg-subtle)]/50"
+        >
           <div className="ds-container">
+            <div className="mb-12">
+              <SectionHeader
+                eyebrow="Contact"
+                titleLead="Parlons de votre"
+                titleAccent="projet."
+                subtitle="Décrivez votre besoin en infrastructure, cybersécurité ou développement web. Votre message est enregistré et transmis directement par e-mail."
+                actionHref="/contact"
+                actionLabel="Ouvrir la page contact"
+              />
+            </div>
+
             <Reveal>
-              <CTABanner />
+              <ContactSection profile={liveProfile} />
             </Reveal>
           </div>
         </section>

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { contactMessages, contactReplies } from "@/db/schema";
 import { getAdminSession } from "@/lib/auth";
@@ -13,7 +13,39 @@ export async function GET() {
     .select()
     .from(contactMessages)
     .orderBy(desc(contactMessages.createdAt));
-  return NextResponse.json({ messages: rows });
+
+  const statsMap = new Map<number, { count: number; lastReplyAt: string | null }>();
+  try {
+    const replyStats = await db
+      .select({
+        messageId: contactReplies.messageId,
+        count: sql<number>`count(*)::int`,
+        lastReplyAt: sql<Date | null>`max(${contactReplies.createdAt})`,
+      })
+      .from(contactReplies)
+      .groupBy(contactReplies.messageId);
+
+    for (const s of replyStats) {
+      statsMap.set(s.messageId, {
+        count: Number(s.count) || 0,
+        lastReplyAt: s.lastReplyAt ? new Date(s.lastReplyAt).toISOString() : null,
+      });
+    }
+  } catch {
+    // Table may not exist yet before the first reply is sent
+  }
+
+  return NextResponse.json({
+    messages: rows.map((m) => {
+      const stat = statsMap.get(m.id);
+      return {
+        ...m,
+        createdAt: m.createdAt.toISOString(),
+        replyCount: stat?.count ?? 0,
+        lastReplyAt: stat?.lastReplyAt ?? null,
+      };
+    }),
+  });
 }
 
 export async function PATCH(request: Request) {

@@ -182,7 +182,7 @@ export function MessageConversationModal({
 
           {loadingReplies ? (
             <div className="flex items-center justify-center gap-2 py-3 text-xs text-[var(--color-text-muted)]">
-              <Spinner size="sm" />
+              <Spinner className="h-4 w-4" />
               Chargement de l&apos;historique...
             </div>
           ) : (

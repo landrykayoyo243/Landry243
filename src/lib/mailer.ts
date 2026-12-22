@@ -213,6 +213,8 @@ export interface ContactReplyPayload {
   replyBody: string;
   originalSubject: string;
   originalMessage: string;
+  threadId?: number;
+  replySequence?: number;
 }
 
 export async function sendContactReply(
@@ -242,6 +244,15 @@ export async function sendContactReply(
       auth: { user, pass },
     });
 
+    const domain = from.includes("@") ? from.split("@")[1] : "landry.net";
+    const headers: Record<string, string> = {};
+    if (payload.threadId) {
+      const rootMsgId = `<contact-${payload.threadId}@${domain}>`;
+      headers["In-Reply-To"] = rootMsgId;
+      headers["References"] = rootMsgId;
+      headers["Message-ID"] = `<contact-${payload.threadId}-r${payload.replySequence ?? Date.now()}@${domain}>`;
+    }
+
     const text = [
       payload.replyBody,
       "",
@@ -258,6 +269,7 @@ export async function sendContactReply(
       replyTo,
       subject: payload.subject,
       text,
+      headers,
       html: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; color: #0f172a; line-height: 1.65;">
           <div style="white-space: pre-wrap; font-size: 15px; color: #0f172a;">${escapeHtml(payload.replyBody)}</div>

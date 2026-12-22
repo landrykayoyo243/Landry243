@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Check,
   ExternalLink,
   FileText,
   FolderKanban,
@@ -13,26 +12,22 @@ import {
   Mail,
   Menu,
   Plus,
-  Reply,
   Send,
   Settings,
-  Trash2,
   X,
 } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import {
-  Badge,
   Button,
   Card,
   ConfirmModal,
-  EmptyState,
   Toast,
 } from "@/components/ui";
 import { ContentForm, type ContentFormInitial } from "./ContentForm";
 import { ContentStatusBadge } from "./ContentStatusBadge";
 import { ContentTable } from "./ContentTable";
 import { MediaLibraryView } from "./MediaLibraryView";
-import { MessageConversationModal } from "./MessageConversationModal";
+import { MessagesInboxView } from "./MessagesInboxView";
 import { SiteSettingsView } from "./SiteSettingsView";
 import { NewsletterManager } from "./newsletter/NewsletterManager";
 import type {
@@ -116,12 +111,24 @@ export function CmsDashboard({
   const [deleteMsgTarget, setDeleteMsgTarget] =
     useState<MessageAdminRow | null>(null);
   const [deletingMsg, setDeletingMsg] = useState(false);
-  const [replyMsgTarget, setReplyMsgTarget] =
-    useState<MessageAdminRow | null>(null);
-  const [replyingMsg, setReplyingMsg] = useState(false);
-  const [conversationMsg, setConversationMsg] =
-    useState<MessageAdminRow | null>(null);
+  const [selectedMessageId, setSelectedMessageId] = useState<number | null>(
+    null
+  );
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+
+  async function handleMessageStatusChange(id: number, status: string) {
+    const res = await fetch("/api/admin/messages", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, status }),
+    });
+    if (!res.ok) {
+      throw new Error("Échec de la mise à jour du statut");
+    }
+    setMessages((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, status } : m))
+    );
+  }
 
   const [toast, setToast] = useState<{
     open: boolean;
@@ -471,9 +478,19 @@ export function CmsDashboard({
                     </div>
                     <div className="divide-y divide-[var(--color-border)]">
                       {messages.slice(0, 4).map((m) => (
-                        <div
+                        <button
                           key={m.id}
-                          className="flex min-w-0 items-center justify-between gap-3 py-3"
+                          type="button"
+                          onClick={() => {
+                            setSelectedMessageId(m.id);
+                            setSection("messages");
+                            if (m.status === "new") {
+                              handleMessageStatusChange(m.id, "read").catch(
+                                () => {}
+                              );
+                            }
+                          }}
+                          className="flex w-full min-w-0 items-center justify-between gap-3 rounded-md px-1 py-3 text-left transition-colors hover:bg-[var(--color-bg-subtle)]/70 cursor-pointer"
                         >
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-medium text-[var(--color-text-primary)]">
@@ -486,7 +503,7 @@ export function CmsDashboard({
                           <span className="shrink-0">
                             <ContentStatusBadge status={m.status} />
                           </span>
-                        </div>
+                        </button>
                       ))}
                     </div>
                   </Card>
@@ -638,74 +655,29 @@ export function CmsDashboard({
                 onNotify={notify}
               />
             ) : section === "messages" ? (
-              <div className="space-y-4">
-                <h2 className="ds-h3">Messages &amp; Contacts</h2>
-                {messages.length === 0 ? (
-                  <EmptyState
-                    icon={<Mail className="h-5 w-5" />}
-                    title="Aucun message"
-                    description="Les messages envoyés depuis le formulaire de contact apparaîtront ici."
-                  />
-                ) : (
-                  messages.map((msg) => (
-                    <Card key={msg.id} className="p-6">
-                      <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <ContentStatusBadge status={msg.status} />
-                            <Badge variant="neutral">{msg.serviceType}</Badge>
-                          </div>
-                          <h3 className="ds-h4 mt-2.5">{msg.subject}</h3>
-                          <p className="ds-caption mt-0.5">
-                            De{" "}
-                            <strong className="font-semibold text-[var(--color-text-primary)]">
-                              {msg.fullName}
-                            </strong>{" "}
-                            ({msg.email})
-                            {msg.organization ? ` · ${msg.organization}` : ""}
-                          </p>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Button
-                            type="button"
-                            variant="primary"
-                            size="sm"
-                            onClick={() => setConversationMsg(msg)}
-                          >
-                            <Reply className="h-3.5 w-3.5" />
-                            Répondre
-                          </Button>
-                          {msg.status !== "replied" && (
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setReplyMsgTarget(msg)}
-                            >
-                              <Check className="h-3.5 w-3.5" />
-                              Marquer répondu
-                            </Button>
-                          )}
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setDeleteMsgTarget(msg)}
-                            className="px-2.5 text-[var(--color-text-muted)] hover:bg-[var(--color-error-soft)] hover:text-[var(--color-error)]"
-                            aria-label="Supprimer"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                      <p className="ds-body-sm mt-4 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-subtle)]/50 p-4 text-[var(--color-text-primary)]!">
-                        {msg.message}
-                      </p>
-                    </Card>
-                  ))
-                )}
-              </div>
+              <MessagesInboxView
+                messages={messages}
+                selectedId={selectedMessageId}
+                smtpConfigured={Boolean(initialNewsletter?.smtp?.configured)}
+                onSelectMessage={setSelectedMessageId}
+                onStatusChange={handleMessageStatusChange}
+                onReplySent={(messageId, replyCreatedAt) => {
+                  setMessages((prev) =>
+                    prev.map((m) =>
+                      m.id === messageId
+                        ? {
+                            ...m,
+                            status: "replied",
+                            replyCount: (m.replyCount ?? 0) + 1,
+                            lastReplyAt: replyCreatedAt,
+                          }
+                        : m
+                    )
+                  );
+                }}
+                onRequestDelete={(msg) => setDeleteMsgTarget(msg)}
+                onNotify={notify}
+              />
             ) : section === "newsletter" ? (
               <NewsletterManager
                 initialData={initialNewsletter}
@@ -742,68 +714,15 @@ export function CmsDashboard({
             setMessages((prev) =>
               prev.filter((m) => m.id !== deleteMsgTarget.id)
             );
+            setSelectedMessageId((prev) =>
+              prev === deleteMsgTarget.id ? null : prev
+            );
             setDeleteMsgTarget(null);
             notify("success", "Message supprimé.");
           } finally {
             setDeletingMsg(false);
           }
         }}
-      />
-
-      <ConfirmModal
-        open={Boolean(replyMsgTarget)}
-        onClose={() => setReplyMsgTarget(null)}
-        loading={replyingMsg}
-        confirmVariant="primary"
-        confirmLabel="Marquer comme répondu"
-        title="Confirmer le changement de statut"
-        description={
-          replyMsgTarget
-            ? `Marquer le message de ${replyMsgTarget.fullName} comme répondu ?`
-            : ""
-        }
-        onConfirm={async () => {
-          if (!replyMsgTarget) return;
-          setReplyingMsg(true);
-          try {
-            await fetch("/api/admin/messages", {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                id: replyMsgTarget.id,
-                status: "replied",
-              }),
-            });
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === replyMsgTarget.id ? { ...m, status: "replied" } : m
-              )
-            );
-            setReplyMsgTarget(null);
-            notify("success", "Message marqué comme répondu.");
-          } finally {
-            setReplyingMsg(false);
-          }
-        }}
-      />
-
-      <MessageConversationModal
-        message={conversationMsg}
-        smtpConfigured={Boolean(initialNewsletter?.smtp?.configured)}
-        onClose={() => setConversationMsg(null)}
-        onReplied={(messageId) => {
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === messageId ? { ...m, status: "replied" } : m
-            )
-          );
-          setConversationMsg((prev) =>
-            prev && prev.id === messageId
-              ? { ...prev, status: "replied" }
-              : prev
-          );
-        }}
-        onNotify={notify}
       />
 
       <ConfirmModal

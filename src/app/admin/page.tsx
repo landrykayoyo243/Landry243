@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
-import { asc, count, desc } from "drizzle-orm";
+import { asc, desc, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   articles,
   contactMessages,
+  contactReplies,
   mediaAssets,
   newsletterCampaigns,
   newsletterSubscribers,
@@ -57,15 +58,46 @@ export default async function AdminPage() {
     getNewsletterSettings(),
   ]);
 
+  const replyStatsMap = new Map<
+    number,
+    { count: number; lastReplyAt: string | null }
+  >();
+  try {
+    const replyStats = await db
+      .select({
+        messageId: contactReplies.messageId,
+        count: sql<number>`count(*)::int`,
+        lastReplyAt: sql<Date | null>`max(${contactReplies.createdAt})`,
+      })
+      .from(contactReplies)
+      .groupBy(contactReplies.messageId);
+
+    for (const s of replyStats) {
+      replyStatsMap.set(s.messageId, {
+        count: Number(s.count) || 0,
+        lastReplyAt: s.lastReplyAt
+          ? new Date(s.lastReplyAt).toISOString()
+          : null,
+      });
+    }
+  } catch {
+    // Table may not exist yet before the first reply is sent
+  }
+
   const smtpStatus = getSmtpStatus();
 
   return (
     <CmsDashboard
       session={{ email: session.email, name: session.name }}
-      initialMessages={msgRows.map((m) => ({
-        ...m,
-        createdAt: m.createdAt.toISOString(),
-      }))}
+      initialMessages={msgRows.map((m) => {
+        const stat = replyStatsMap.get(m.id);
+        return {
+          ...m,
+          createdAt: m.createdAt.toISOString(),
+          replyCount: stat?.count ?? 0,
+          lastReplyAt: stat?.lastReplyAt ?? null,
+        };
+      })}
       initialProjects={projRows}
       initialArticles={artRows}
       initialMedia={mediaRows}
