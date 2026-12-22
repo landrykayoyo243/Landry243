@@ -50,11 +50,39 @@ export async function POST(request: Request) {
       );
     }
 
-    const [user] = await db
+    let [user] = await db
       .select()
       .from(adminUsers)
       .where(eq(adminUsers.email, String(email).trim().toLowerCase()))
       .limit(1);
+
+    // Bootstrap automatique si la table admin_users est vide lors de la première connexion
+    if (!user) {
+      const anyAdmin = await db
+        .select({ id: adminUsers.id })
+        .from(adminUsers)
+        .limit(1);
+      const envEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+      const envPass = process.env.ADMIN_PASSWORD || "";
+      if (
+        anyAdmin.length === 0 &&
+        envEmail &&
+        envPass &&
+        String(email).trim().toLowerCase() === envEmail &&
+        String(password) === envPass
+      ) {
+        const passwordHash = await bcrypt.hash(envPass, 10);
+        const [created] = await db
+          .insert(adminUsers)
+          .values({
+            email: envEmail,
+            name: "Landry Kayoyo",
+            passwordHash,
+          })
+          .returning();
+        user = created;
+      }
+    }
 
     if (!user) {
       return NextResponse.json(
@@ -84,10 +112,14 @@ export async function POST(request: Request) {
       user: { email: user.email, name: user.name },
     });
 
+    const isHttps =
+      request.url.startsWith("https://") ||
+      request.headers.get("x-forwarded-proto") === "https";
+
     res.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
+      secure: isHttps,
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });
