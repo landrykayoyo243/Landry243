@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { contactMessages } from "@/db/schema";
+import { contactMessages, contactReplies } from "@/db/schema";
 import { getAdminSession } from "@/lib/auth";
 
 export async function GET() {
@@ -41,6 +41,11 @@ export async function DELETE(request: Request) {
   const id = Number(searchParams.get("id"));
   if (!id) {
     return NextResponse.json({ error: "ID requis" }, { status: 400 });
+  }
+  try {
+    await db.delete(contactReplies).where(eq(contactReplies.messageId, id));
+  } catch {
+    // Table may not exist yet if no reply has been sent
   }
   await db.delete(contactMessages).where(eq(contactMessages.id, id));
   return NextResponse.json({ ok: true });

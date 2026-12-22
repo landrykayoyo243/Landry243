@@ -96,6 +96,17 @@ export const contactMessages = pgTable("contact_messages", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const contactReplies = pgTable("contact_replies", {
+  id: serial("id").primaryKey(),
+  messageId: integer("message_id").notNull(),
+  subject: varchar("subject", { length: 240 }).notNull(),
+  body: text("body").notNull(),
+  sentBy: varchar("sent_by", { length: 180 }).notNull(),
+  emailSent: boolean("email_sent").notNull().default(false),
+  error: text("error"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const newsletterSubscribers = pgTable("newsletter_subscribers", {
   id: serial("id").primaryKey(),
   email: varchar("email", { length: 180 }).notNull().unique(),

@@ -79,6 +79,17 @@ export interface MessageAdminRow {
   createdAt: string;
 }
 
+export interface ContactReplyRow {
+  id: number;
+  messageId: number;
+  subject: string;
+  body: string;
+  sentBy: string;
+  emailSent: boolean;
+  error: string | null;
+  createdAt: string;
+}
+
 export interface SiteProfileRow {
   id: number;
   name: string;

@@ -206,6 +206,80 @@ export async function sendRawNewsletterEmail(params: {
   }
 }
 
+export interface ContactReplyPayload {
+  toEmail: string;
+  toName: string;
+  subject: string;
+  replyBody: string;
+  originalSubject: string;
+  originalMessage: string;
+}
+
+export async function sendContactReply(
+  payload: ContactReplyPayload
+): Promise<{ sent: boolean; messageId?: string; error?: string }> {
+  const host = process.env.SMTP_HOST?.trim();
+  const port = Number(process.env.SMTP_PORT || 465);
+  const secure = process.env.SMTP_SECURE === "true";
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASSWORD?.trim();
+  const from = process.env.SMTP_FROM?.trim() || user;
+  const replyTo = process.env.CONTACT_EMAIL?.trim() || from;
+
+  if (!host || !user || !pass || !from) {
+    return {
+      sent: false,
+      error:
+        "Configuration SMTP incomplète (SMTP_HOST, SMTP_USER, SMTP_PASSWORD).",
+    };
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure,
+      auth: { user, pass },
+    });
+
+    const text = [
+      payload.replyBody,
+      "",
+      `---`,
+      `Message original de ${payload.toName} (${payload.originalSubject}) :`,
+      payload.originalMessage,
+    ].join("\n");
+
+    const info = await transporter.sendMail({
+      from: `"Landry Kayoyo — Landry Net" <${from}>`,
+      to: payload.toName
+        ? `"${payload.toName.replace(/["<>]/g, "").trim()}" <${payload.toEmail}>`
+        : payload.toEmail,
+      replyTo,
+      subject: payload.subject,
+      text,
+      html: `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; color: #0f172a; line-height: 1.65;">
+          <div style="white-space: pre-wrap; font-size: 15px; color: #0f172a;">${escapeHtml(payload.replyBody)}</div>
+          ${EMAIL_SIGNATURE_HTML}
+          <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0;">
+            <p style="margin: 0 0 8px 0; font-size: 12px; color: #64748b;">
+              En réponse à votre message : <strong>${escapeHtml(payload.originalSubject)}</strong>
+            </p>
+            <blockquote style="margin: 0; padding: 10px 14px; border-left: 3px solid #cbd5e1; background: #f8fafc; color: #475569; font-size: 13px; white-space: pre-wrap;">${escapeHtml(payload.originalMessage)}</blockquote>
+          </div>
+        </div>
+      `,
+    });
+
+    return { sent: true, messageId: info.messageId };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Erreur SMTP inconnue";
+    console.error("[SMTP] Échec d'envoi de la réponse:", message);
+    return { sent: false, error: message };
+  }
+}
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;")

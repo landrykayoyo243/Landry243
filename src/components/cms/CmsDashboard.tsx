@@ -13,6 +13,7 @@ import {
   Mail,
   Menu,
   Plus,
+  Reply,
   Send,
   Settings,
   Trash2,
@@ -31,6 +32,7 @@ import { ContentForm, type ContentFormInitial } from "./ContentForm";
 import { ContentStatusBadge } from "./ContentStatusBadge";
 import { ContentTable } from "./ContentTable";
 import { MediaLibraryView } from "./MediaLibraryView";
+import { MessageConversationModal } from "./MessageConversationModal";
 import { SiteSettingsView } from "./SiteSettingsView";
 import { NewsletterManager } from "./newsletter/NewsletterManager";
 import type {
@@ -117,6 +119,8 @@ export function CmsDashboard({
   const [replyMsgTarget, setReplyMsgTarget] =
     useState<MessageAdminRow | null>(null);
   const [replyingMsg, setReplyingMsg] = useState(false);
+  const [conversationMsg, setConversationMsg] =
+    useState<MessageAdminRow | null>(null);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   const [toast, setToast] = useState<{
@@ -662,7 +666,16 @@ export function CmsDashboard({
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            type="button"
+                            variant="primary"
+                            size="sm"
+                            onClick={() => setConversationMsg(msg)}
+                          >
+                            <Reply className="h-3.5 w-3.5" />
+                            Répondre
+                          </Button>
                           {msg.status !== "replied" && (
                             <Button
                               type="button"
@@ -772,6 +785,25 @@ export function CmsDashboard({
             setReplyingMsg(false);
           }
         }}
+      />
+
+      <MessageConversationModal
+        message={conversationMsg}
+        smtpConfigured={Boolean(initialNewsletter?.smtp?.configured)}
+        onClose={() => setConversationMsg(null)}
+        onReplied={(messageId) => {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === messageId ? { ...m, status: "replied" } : m
+            )
+          );
+          setConversationMsg((prev) =>
+            prev && prev.id === messageId
+              ? { ...prev, status: "replied" }
+              : prev
+          );
+        }}
+        onNotify={notify}
       />
 
       <ConfirmModal
