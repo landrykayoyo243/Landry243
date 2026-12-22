@@ -1,0 +1,9 @@
+{
+  "buildCommand": "node scripts/vercel-build.mjs",
+  "crons": [
+    {
+      "path": "/api/cron/newsletter",
+      "schedule": "0 8 * * *"
+    }
+  ]
+}

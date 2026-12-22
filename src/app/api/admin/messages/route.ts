@@ -1,0 +1,47 @@
+import { NextResponse } from "next/server";
+import { desc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { contactMessages } from "@/db/schema";
+import { getAdminSession } from "@/lib/auth";
+
+export async function GET() {
+  const session = await getAdminSession();
+  if (!session) {
+    return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+  }
+  const rows = await db
+    .select()
+    .from(contactMessages)
+    .orderBy(desc(contactMessages.createdAt));
+  return NextResponse.json({ messages: rows });
+}
+
+export async function PATCH(request: Request) {
+  const session = await getAdminSession();
+  if (!session) {
+    return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+  }
+  const { id, status } = await request.json();
+  if (!id || !["new", "read", "replied", "archived"].includes(status)) {
+    return NextResponse.json({ error: "Paramètres invalides" }, { status: 400 });
+  }
+  await db
+    .update(contactMessages)
+    .set({ status })
+    .where(eq(contactMessages.id, Number(id)));
+  return NextResponse.json({ ok: true });
+}
+
+export async function DELETE(request: Request) {
+  const session = await getAdminSession();
+  if (!session) {
+    return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+  }
+  const { searchParams } = new URL(request.url);
+  const id = Number(searchParams.get("id"));
+  if (!id) {
+    return NextResponse.json({ error: "ID requis" }, { status: 400 });
+  }
+  await db.delete(contactMessages).where(eq(contactMessages.id, id));
+  return NextResponse.json({ ok: true });
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="bg-dur" x1="0" y1="0" x2="1600" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1233"/>
+      <stop offset="100%" stop-color="#111b47"/>
+    </linearGradient>
+    <radialGradient id="glow-dur" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#1a4bff" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#0b1233" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg-dur)"/>
+  <rect width="1600" height="900" fill="url(#glow-dur)"/>
+  <!-- Concentric security rings -->
+  <circle cx="800" cy="450" r="320" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1.5"/>
+  <circle cx="800" cy="450" r="240" stroke="#1a4bff" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="10 10"/>
+  <circle cx="800" cy="450" r="165" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5"/>
+  <!-- Shield vault -->
+  <path d="M800 220L980 295V445C980 562 903 656 800 695C697 656 620 562 620 445V295L800 220Z" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2"/>
+  <path d="M800 275L925 328V438C925 524 871 593 800 622C729 593 675 524 675 438V328L800 275Z" fill="#1a4bff" fill-opacity="0.18" stroke="#1a4bff" stroke-width="2.5"/>
+  <!-- Lock core -->
+  <rect x="756" y="420" width="88" height="72" rx="14" fill="#ffffff"/>
+  <path d="M774 420V394C774 379.641 785.641 368 800 368C814.359 368 826 379.641 826 394V420" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="800" cy="456" r="8" fill="#1a4bff"/>
+</svg>

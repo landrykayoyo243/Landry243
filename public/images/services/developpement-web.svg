@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="bg-web" x1="0" y1="0" x2="1600" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f5f7fe"/>
+      <stop offset="100%" stop-color="#e3e8f6"/>
+    </linearGradient>
+    <radialGradient id="glow-web" cx="0.7" cy="0.3" r="0.55">
+      <stop offset="0%" stop-color="#1a4bff" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#f5f7fe" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg-web)"/>
+  <rect width="1600" height="900" fill="url(#glow-web)"/>
+  <!-- Main browser / app canvas -->
+  <rect x="260" y="140" width="1080" height="620" rx="28" fill="#ffffff" stroke="#c8d2ed" stroke-width="2"/>
+  <rect x="260" y="140" width="1080" height="58" rx="28" fill="#f5f7fe"/>
+  <circle cx="312" cy="169" r="7" fill="#c8d2ed"/>
+  <circle cx="338" cy="169" r="7" fill="#c8d2ed"/>
+  <circle cx="364" cy="169" r="7" fill="#1a4bff"/>
+  <!-- Sidebar -->
+  <rect x="296" y="230" width="210" height="490" rx="16" fill="#f5f7fe" stroke="#e3e8f6"/>
+  <rect x="322" y="264" width="130" height="14" rx="7" fill="#0b1233" fill-opacity="0.85"/>
+  <rect x="322" y="308" width="158" height="36" rx="10" fill="#1a4bff" fill-opacity="0.12"/>
+  <rect x="322" y="362" width="120" height="12" rx="6" fill="#59627f" fill-opacity="0.3"/>
+  <rect x="322" y="396" width="140" height="12" rx="6" fill="#59627f" fill-opacity="0.3"/>
+  <rect x="322" y="430" width="110" height="12" rx="6" fill="#59627f" fill-opacity="0.3"/>
+  <!-- Content cards -->
+  <rect x="540" y="230" width="365" height="220" rx="20" fill="#0b1233"/>
+  <rect x="572" y="266" width="110" height="12" rx="6" fill="#1a4bff"/>
+  <rect x="572" y="298" width="240" height="20" rx="10" fill="#ffffff" fill-opacity="0.9"/>
+  <rect x="572" y="336" width="180" height="12" rx="6" fill="#ffffff" fill-opacity="0.35"/>
+  <rect x="572" y="384" width="120" height="34" rx="17" fill="#1a4bff"/>
+
+  <rect x="935" y="230" width="365" height="220" rx="20" fill="#f5f7fe" stroke="#e3e8f6"/>
+  <path d="M975 390L1045 335L1105 360L1175 285L1255 310" stroke="#1a4bff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="1175" cy="285" r="7" fill="#1a4bff"/>
+
+  <rect x="540" y="482" width="760" height="238" rx="20" fill="#ffffff" stroke="#e3e8f6" stroke-width="1.5"/>
+  <rect x="576" y="522" width="200" height="14" rx="7" fill="#0b1233" fill-opacity="0.8"/>
+  <rect x="576" y="564" width="688" height="44" rx="12" fill="#f5f7fe"/>
+  <rect x="576" y="626" width="688" height="44" rx="12" fill="#f5f7fe"/>
+</svg>

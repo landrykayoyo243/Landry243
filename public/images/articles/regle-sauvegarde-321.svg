@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="bg-321" x1="0" y1="0" x2="1600" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f5f7fe"/>
+      <stop offset="100%" stop-color="#e3e8f6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg-321)"/>
+  <!-- Sync connectors -->
+  <path d="M470 450H1130" stroke="#1a4bff" stroke-width="3" stroke-dasharray="10 10"/>
+  <!-- 3 Backup Cubes -->
+  <g transform="translate(270 310)">
+    <rect width="260" height="280" rx="26" fill="#ffffff" stroke="#c8d2ed" stroke-width="2"/>
+    <circle cx="130" cy="110" r="44" fill="#f5f7fe" stroke="#1a4bff" stroke-width="3"/>
+    <rect x="75" y="185" width="110" height="14" rx="7" fill="#0b1233"/>
+    <rect x="95" y="215" width="70" height="10" rx="5" fill="#59627f" fill-opacity="0.45"/>
+  </g>
+  <g transform="translate(670 310)">
+    <rect width="260" height="280" rx="26" fill="#0b1233"/>
+    <circle cx="130" cy="110" r="44" fill="#1a4bff" fill-opacity="0.22" stroke="#1a4bff" stroke-width="3"/>
+    <rect x="75" y="185" width="110" height="14" rx="7" fill="#ffffff"/>
+    <rect x="95" y="215" width="70" height="10" rx="5" fill="#ffffff" fill-opacity="0.45"/>
+  </g>
+  <g transform="translate(1070 310)">
+    <rect width="260" height="280" rx="26" fill="#1a4bff"/>
+    <circle cx="130" cy="110" r="44" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-width="3"/>
+    <rect x="75" y="185" width="110" height="14" rx="7" fill="#ffffff"/>
+    <rect x="95" y="215" width="70" height="10" rx="5" fill="#ffffff" fill-opacity="0.55"/>
+  </g>
+</svg>
