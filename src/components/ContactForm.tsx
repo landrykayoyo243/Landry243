@@ -48,6 +48,11 @@ export function ContactForm() {
       setFeedback("Veuillez renseigner votre nom complet (au moins 2 caractères).");
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setStatus("error");
+      setFeedback("Veuillez indiquer une adresse e-mail valide.");
+      return;
+    }
     if (subject.trim().length < 3) {
       setStatus("error");
       setFeedback("Veuillez indiquer un objet clair (au moins 3 caractères).");
@@ -177,15 +182,7 @@ export function ContactForm() {
   const trimmedLength = message.trim().length;
 
   return (
-    <Card className="p-7 sm:p-9">
-      <div className="mb-6 border-b border-[var(--color-border)] pb-5">
-        <h2 className="ds-h3">Envoyer un message</h2>
-        <p className="ds-body-sm mt-1">
-          Remplissez ce formulaire pour décrire votre besoin. Réponse sous 24h
-          ouvrées directement par e-mail.
-        </p>
-      </div>
-
+    <Card className="p-6 sm:p-9">
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <Input
@@ -193,7 +190,7 @@ export function ContactForm() {
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            placeholder="Ex: Jean-Marc Kabongo"
+            placeholder="Ex : Jean-Marc Kabongo"
           />
           <Input
             label="Adresse e-mail"
@@ -213,7 +210,7 @@ export function ContactForm() {
             placeholder="Entreprise ou institution"
           />
           <Select
-            label="Domaine d'intervention"
+            label="Service concerné"
             required
             value={serviceType}
             onChange={(e) => setServiceType(e.target.value)}
@@ -228,26 +225,26 @@ export function ContactForm() {
         </div>
 
         <Input
-          label="Objet de la demande"
+          label="Objet"
           required
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          placeholder="Ex: Audit réseau, création d'application web..."
+          placeholder="Ex : Installation réseau, création de site web..."
         />
 
         <Textarea
-          label="Détails du projet"
+          label="Message"
           required
           rows={5}
           maxLength={4000}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Décrivez votre contexte, vos objectifs et vos contraintes éventuelles... (Ctrl + Entrée pour envoyer)"
-          hint={`${trimmedLength}/4000 caractères${
+          placeholder="Décrivez brièvement votre besoin..."
+          hint={
             trimmedLength > 0 && trimmedLength < 10
-              ? " · Minimum 10 caractères"
-              : ""
-          }`}
+              ? "Minimum 10 caractères"
+              : undefined
+          }
           onKeyDown={(e) => {
             if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
               e.preventDefault();

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PageHeader } from "@/components/PageHeader";
@@ -5,6 +6,17 @@ import { ServiceCard } from "@/components/ServiceCard";
 import { CTABanner } from "@/components/CTABanner";
 import { Reveal } from "@/components/Reveal";
 import { servicesList } from "@/data/site";
+import { buildPageMetadata } from "@/lib/seo";
+
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: "Services",
+    description:
+      "Systèmes & réseaux, cybersécurité, développement web et support informatique pour les entreprises et organisations.",
+    path: "/services",
+    image: "/images/services/systemes-reseaux.png",
+  });
+}
 
 export default function ServicesPage() {
   return (

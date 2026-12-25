@@ -1,6 +1,6 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
-import { Badge, ButtonLink, Card } from "@/components/ui";
+import { Badge, ButtonLink } from "@/components/ui";
 
 export interface ContactSectionProfile {
   email: string;
@@ -22,89 +22,62 @@ export function ContactSection({ profile }: ContactSectionProps) {
   )}`;
 
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-      <div className="space-y-6 lg:col-span-5">
-        <Card className="p-7 sm:p-8">
-          <div className="flex items-center justify-between gap-2">
-            <Badge variant="success">{profile.availabilityStatus}</Badge>
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-text-muted)]">
-              <Clock className="h-3.5 w-3.5" />
-              Réponse &lt; 24h
-            </span>
-          </div>
+    <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
+      <div className="lg:col-span-4">
+        <div className="flex items-center gap-3">
+          <Badge variant="success">{profile.availabilityStatus}</Badge>
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-text-muted)]">
+            <Clock className="h-3.5 w-3.5" />
+            &lt; 24h
+          </span>
+        </div>
 
-          <h3 className="ds-h3 mt-5">Coordonnées directes</h3>
-          <p className="ds-body-sm mt-1.5">
-            Basé à {profile.location}. Interventions sur site et à distance.
-          </p>
+        <h2 className="ds-h3 mt-6">Coordonnées</h2>
+        <p className="ds-body-sm mt-2">
+          Basé à {profile.location}. Interventions sur site et à distance.
+        </p>
 
-          <div className="mt-6 divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
-            <a
-              href={`mailto:${profile.email}`}
-              className="flex items-center gap-3.5 py-4 text-sm text-[var(--color-text-primary)] transition-colors hover:text-[var(--color-primary)]"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-primary)]">
-                <Mail className="h-4 w-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="ds-caption">E-mail</p>
-                <p className="truncate font-medium">{profile.email}</p>
-              </div>
-            </a>
+        <div className="mt-8 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+          <a
+            href={`mailto:${profile.email}`}
+            className="flex items-center gap-3.5 py-4 text-sm text-[var(--color-text-primary)] transition-colors hover:text-[var(--color-primary)]"
+          >
+            <Mail className="h-4 w-4 shrink-0 text-[var(--color-primary)]" />
+            <div className="min-w-0">
+              <p className="ds-caption">E-mail</p>
+              <p className="truncate font-medium">{profile.email}</p>
+            </div>
+          </a>
 
-            <a
-              href={profile.phoneHref}
-              className="flex items-center gap-3.5 py-4 text-sm text-[var(--color-text-primary)] transition-colors hover:text-[var(--color-primary)]"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-primary)]">
-                <Phone className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="ds-caption">Téléphone</p>
-                <p className="font-medium">{profile.phone}</p>
-              </div>
-            </a>
+          <a
+            href={profile.phoneHref}
+            className="flex items-center gap-3.5 py-4 text-sm text-[var(--color-text-primary)] transition-colors hover:text-[var(--color-primary)]"
+          >
+            <Phone className="h-4 w-4 shrink-0 text-[var(--color-primary)]" />
+            <div>
+              <p className="ds-caption">Téléphone</p>
+              <p className="font-medium">{profile.phone}</p>
+            </div>
+          </a>
 
-            <div className="flex items-center gap-3.5 pt-4 text-sm text-[var(--color-text-primary)]">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-primary)]">
-                <MapPin className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="ds-caption">Localisation</p>
-                <p className="font-medium">{profile.location}</p>
-              </div>
+          <div className="flex items-center gap-3.5 py-4 text-sm text-[var(--color-text-primary)]">
+            <MapPin className="h-4 w-4 shrink-0 text-[var(--color-primary)]" />
+            <div>
+              <p className="ds-caption">Localisation</p>
+              <p className="font-medium">{profile.location}</p>
             </div>
           </div>
-        </Card>
+        </div>
 
-        <Card variant="subtle" className="p-7">
-          <div className="flex items-start gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-emerald-50 text-[var(--color-success)]">
-              <MessageCircle className="h-5 w-5" />
-            </div>
-            <div className="space-y-3">
-              <div>
-                <h4 className="ds-h4">Échange rapide sur WhatsApp</h4>
-                <p className="ds-body-sm mt-1">
-                  Besoin d&apos;une réponse immédiate ou d&apos;un premier
-                  cadrage ? Écrivez-nous directement.
-                </p>
-              </div>
-              <ButtonLink
-                href={whatsappHref}
-                external
-                variant="outline"
-                size="sm"
-              >
-                <MessageCircle className="h-4 w-4 text-[var(--color-success)]" />
-                Démarrer la discussion
-              </ButtonLink>
-            </div>
-          </div>
-        </Card>
+        <div className="mt-6">
+          <ButtonLink href={whatsappHref} external variant="outline" size="sm">
+            <MessageCircle className="h-4 w-4 text-[var(--color-success)]" />
+            Discuter sur WhatsApp
+          </ButtonLink>
+        </div>
       </div>
 
-      <div className="lg:col-span-7">
+      <div className="lg:col-span-8">
         <ContactForm />
       </div>
     </div>

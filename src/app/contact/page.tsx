@@ -1,10 +1,21 @@
+import type { Metadata } from "next";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PageHeader } from "@/components/PageHeader";
 import { ContactSection } from "@/components/ContactSection";
 import { getSiteProfile } from "@/lib/queries";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
+
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: "Contact",
+    description:
+      "Un besoin en réseaux, cybersécurité, développement web ou maintenance ? Écrivez-nous directement.",
+    path: "/contact",
+  });
+}
 
 export default async function ContactPage() {
   const siteProfile = await getSiteProfile();
@@ -18,7 +29,7 @@ export default async function ContactPage() {
           eyebrow="Contact"
           titleLead="Parlons de votre"
           titleAccent="projet."
-          subtitle="Décrivez votre besoin en infrastructure, cybersécurité ou développement web. Votre message est enregistré et transmis directement."
+          subtitle="Un besoin en réseaux, cybersécurité, développement web ou maintenance ? Écrivez-nous directement."
         />
 
         <section className="ds-section">

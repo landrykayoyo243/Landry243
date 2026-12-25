@@ -66,7 +66,7 @@ export const servicesList: ServiceItem[] = [
       "Un réseau mal organisé ralentit toute l'entreprise : coupures Wi-Fi répétées, lenteurs d'accès aux fichiers ou pannes de serveur bloquantes. Nous concevons et installons des infrastructures stables, bien organisées et capables de relier vos bureaux, serveurs et équipements en toute fiabilité.",
     approach:
       "Chaque installation est planifiée avec un schéma clair, des accès bien séparés et des solutions de secours (double connexion internet, onduleurs, suivi en temps réel) afin d'éviter les blocages et de faciliter la maintenance.",
-    coverImage: "/images/services/systemes-reseaux.svg",
+    coverImage: "/images/services/systemes-reseaux.png",
     deliverables: [
       "Réseau local et Wi-Fi d'entreprise structuré et sécurisé (séparation des usages)",
       "Installation et gestion de serveurs Windows et Linux",
@@ -166,7 +166,7 @@ export const servicesList: ServiceItem[] = [
       "De nombreuses entreprises perdent du temps entre fichiers Excel dispersés, validations manuelles et outils peu adaptés. Nous créons des sites et applications web sur mesure, rapides, fiables et faciles à prendre en main, avec des technologies modernes (Next.js, TypeScript, PostgreSQL).",
     approach:
       "Chaque outil est conçu autour de vos vrais besoins (sur ordinateur comme sur téléphone), avec une navigation intuitive, des rôles utilisateurs bien définis, une base de données fiable et un hébergement optimisé pour la rapidité et la visibilité sur Google.",
-    coverImage: "/images/services/developpement-web.svg",
+    coverImage: "/images/services/developpement-web.png",
     deliverables: [
       "Sites web professionnels rapides, modernes et bien référencés",
       "Applications de gestion sur mesure (stocks, facturation, suivi, portails clients)",
